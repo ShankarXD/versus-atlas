@@ -1,5 +1,5 @@
 """One-time connect. You paste a Meta token (hidden), this stores it safely in GitHub."""
-import getpass,json,os,subprocess,sys,urllib.parse
+import getpass,json,os,subprocess,sys,time,urllib.parse
 R='ShankarXD/versus-atlas';A='https://graph.facebook.com/v25.0';H=os.path.dirname(os.path.abspath(__file__))
 NEED=['pages_show_list','pages_read_engagement','pages_manage_posts','instagram_basic','instagram_content_publish','business_management']
 def api(m,p,d=None,f=None):
@@ -20,13 +20,15 @@ have={x['permission'] for x in api('GET','me/permissions',{'access_token':t}).ge
 if not have: sys.exit('That token was not accepted. Copy it again and re-run.')
 if miss: print('\n! Missing permissions:',', '.join(miss))
 if {'pages_manage_posts','pages_show_list'}-have: sys.exit('Tick those in Explorer, press Generate Access Token again, then re-run this.')
-e=env('~/CelebEngine/.env')
-if e.get('FB_APP_ID') and e.get('FB_APP_SECRET'):
-    print('Using the Meta app you already set up for HollyBollyism to make the token long-lasting...')
-    l=api('GET','oauth/access_token',dict(grant_type='fb_exchange_token',client_id=e['FB_APP_ID'].strip('"\''),client_secret=e['FB_APP_SECRET'].strip('"\''),fb_exchange_token=t))
+info=api('GET','debug_token',{'input_token':t,'access_token':t}).get('data',{});e=env('~/CelebEngine/.env');q=lambda k:e.get(k,'').strip('"\'')
+if info.get('expires_at',1)!=0 and info.get('expires_at',1)-time.time()<5*86400:
+    l={}
+    if q('FB_APP_ID') and q('FB_APP_ID')==str(info.get('app_id')): l=api('GET','oauth/access_token',dict(grant_type='fb_exchange_token',client_id=q('FB_APP_ID'),client_secret=q('FB_APP_SECRET'),fb_exchange_token=t))
     if l.get('access_token'): t=l['access_token']
-    else: sys.exit('Could not extend the token. In Explorer, choose the same Meta app you used for HollyBollyism (top right), then try again.\n'+l.get('error',{}).get('message',''))
-else: sys.exit('Could not find your Meta app details in ~/CelebEngine/.env')
+    else:
+        subprocess.run(['open','https://developers.facebook.com/tools/debug/accesstoken/'])
+        print('\nThis token only lasts about an hour. In the page that just opened: paste the token, press Debug, scroll down,\npress "Extend Access Token", then copy the NEW long token and paste it here.')
+        t=getpass.getpass('Long token: ').strip()
 P=[p for p in api('GET','me/accounts',{'limit':100,'fields':'id,name,access_token,instagram_business_account{username}','access_token':t}).get('data',[]) if p['id']=='61597804838367' or p['name']=='Versus Atlas']
 if not P: sys.exit('The Versus Atlas Page is not included. In Explorer press Generate Access Token, choose "Edit settings", tick Versus Atlas, then re-run.')
 p=P[0];k=p['access_token']
