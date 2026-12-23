@@ -1,7 +1,7 @@
-"""One-time connect. You paste a Meta token (hidden), this stores it safely in GitHub and dresses up the Page."""
+"""One-time connect. You paste a Meta token (hidden), this stores it safely in GitHub."""
 import getpass,json,os,subprocess,sys,urllib.parse
 R='ShankarXD/versus-atlas';A='https://graph.facebook.com/v25.0';H=os.path.dirname(os.path.abspath(__file__))
-NEED=['pages_show_list','pages_read_engagement','pages_manage_posts','pages_manage_metadata','instagram_basic','instagram_content_publish','business_management']
+NEED=['pages_show_list','pages_read_engagement','pages_manage_posts','instagram_basic','instagram_content_publish','business_management']
 def api(m,p,d=None,f=None):
     # values go through stdin so the token never shows in the process list
     cfg=f'url = "{A}/{p}"\nrequest = {m}\n'+('get\n' if m=='GET' else '')
@@ -27,17 +27,12 @@ if e.get('FB_APP_ID') and e.get('FB_APP_SECRET'):
     if l.get('access_token'): t=l['access_token']
     else: sys.exit('Could not extend the token. In Explorer, choose the same Meta app you used for HollyBollyism (top right), then try again.\n'+l.get('error',{}).get('message',''))
 else: sys.exit('Could not find your Meta app details in ~/CelebEngine/.env')
-P=[p for p in api('GET','me/accounts',{'limit':100,'fields':'id,name,access_token,instagram_business_account{username}','access_token':t}).get('data',[]) if p['name']=='Versus Atlas']
+P=[p for p in api('GET','me/accounts',{'limit':100,'fields':'id,name,access_token,instagram_business_account{username}','access_token':t}).get('data',[]) if p['id']=='61597804838367' or p['name']=='Versus Atlas']
 if not P: sys.exit('The Versus Atlas Page is not included. In Explorer press Generate Access Token, choose "Edit settings", tick Versus Atlas, then re-run.')
 p=P[0];k=p['access_token']
 for n,v in(('FB_PAGE_ID',p['id']),('FB_PAGE_TOKEN',k)):
     if subprocess.run(['gh','secret','set',n,'-R',R],input=v,text=True).returncode: sys.exit('GitHub did not accept the secret.')
-print('\nPage connected. Dressing it up...')
-r=api('POST',f"{p['id']}/picture",{'access_token':k},H+'/brand/profile.jpg');print(' profile picture:',r.get('error',{}).get('message','done'))
-r=api('POST',f"{p['id']}/photos",{'access_token':k,'published':'false'},H+'/brand/cover.jpg')
-if r.get('id'): r=api('POST',p['id'],{'cover':r['id'],'access_token':k})
-print(' cover:',r.get('error',{}).get('message','done'))
-r=api('POST',p['id'],{'about':"6 data battles a day. Countries, money, animals, sport. Real numbers, one winner. Who's #1?",'access_token':k});print(' bio:',r.get('error',{}).get('message','done'))
+print('\nPage connected.')
 ig=(p.get('instagram_business_account') or {}).get('username')
 print('\nInstagram:','@'+ig+' is linked. Reels will go to both.' if ig else 'not linked yet. Facebook starts now, and Instagram joins by itself once you link it (then re-run this if it does not).')
 subprocess.run(['gh','workflow','run','post.yml','-R',R]);print('\nAll set. The first reel is being made now. You can close this window.')

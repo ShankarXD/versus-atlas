@@ -56,6 +56,10 @@ def animals():
     z=zipfile.ZipFile(io.BytesIO(get('https://genomics.senescence.info/species/dataset.zip')))
     n=[x for x in z.namelist() if x.endswith('data.txt')][0]
     return list(csv.DictReader(io.StringIO(z.read(n).decode('utf-8','replace')),delimiter='\t'))
+@functools.lru_cache()
+def cities():
+    z=zipfile.ZipFile(io.BytesIO(get('https://download.geonames.org/export/dump/cities15000.zip')))
+    return [l.split('\t') for l in z.read('cities15000.txt').decode('utf-8').splitlines()]
 def wikidata(q):
-    d=json.loads(get('https://query.wikidata.org/sparql?format=json&query='+urllib.parse.quote(q),75,2))
+    d=json.loads(get('https://query.wikidata.org/sparql?format=json&query='+urllib.parse.quote(q),int(os.environ.get('VA_WD_T','70')),int(os.environ.get('VA_WD_N','2'))))
     return [{k:v['value'] for k,v in r.items()} for r in d['results']['bindings']]

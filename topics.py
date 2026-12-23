@@ -224,7 +224,7 @@ KW=[x.replace('_',' ').split(':') for x in ' '.join(KW).replace('sperm whale','s
 def aem(n,d): return next((e for w,e in KW if re.search(r'\b'+w+r's?\b',n.lower())),d)
 NOUN={'SP.POP.TOTL':'PEOPLE','SP.URB.TOTL':'CITY PEOPLE','MS.MIL.TOTL.P1':'TROOPS','ST.INT.ARVL':'TOURISTS','ST.INT.DPRT':'TRAVELLERS','IS.AIR.PSGR':'PASSENGERS','IS.AIR.DPRT':'TAKEOFFS','IS.SHP.GOOD.TU':'CONTAINERS','IT.CEL.SETS':'PHONES','IT.NET.BBND':'HOME LINES','IT.NET.SECR':'SERVERS','IP.PAT.RESD':'PATENTS','IP.JRN.ARTC.SC':'PAPERS','SL.TLF.TOTL.IN':'WORKERS','IC.BUS.NREG':'NEW FIRMS','EN.FSH.THRD.NO':'SPECIES','EN.MAM.THRD.NO':'SPECIES','EN.BIR.THRD.NO':'SPECIES','number-of-internet-users':'PEOPLE','nuclear-warhead-stockpiles-lines':'WARHEADS','electric-car-sales':'CARS','cumulative-number-of-objects-launched-into-outer-space':'OBJECTS','yearly-number-of-objects-launched-into-outer-space':'OBJECTS'}
 # ---------- geography via Wikidata: type, value path, unit, title, emoji, min fame, scale
-GEO={'mountain':('wd:Q8502','P2044','u M','TALLEST MOUNTAINS','1f3d4',4,1),'river':('wd:Q4022','P2043','u KM','LONGEST RIVERS','1f30a',8,.001),'lake':('wd:Q23397','P2046','u KM²','BIGGEST LAKES','1f3de',5,1e-6),'island':('wd:Q23442','P2046','u KM²','BIGGEST ISLANDS','1f3dd',6,1e-6),'skyscraper':('wd:Q11303','P2048','u M','TALLEST SKYSCRAPERS','1f3d9',2,1),'stadium':('wd:Q483110','P1083','n SEATS','BIGGEST STADIUMS','1f3df',5,1),'city':('wd:Q515','P1082','n PEOPLE','BIGGEST CITIES','1f306',20,1),'waterfall':('wd:Q34038','P2048','u M','TALLEST WATERFALLS','1f4a6',2,1),'volcano':('wd:Q8072','P2044','u M','TALLEST VOLCANOES','1f30b',4,1),'bridge':('wd:Q12280','P2043','u M','LONGEST BRIDGES','1f309',4,1),'university':('wd:Q3918','P2196','n STUDENTS','UNIVERSITIES WITH MOST STUDENTS','1f393',10,1),'dam':('wd:Q12323','P2048','u M','TALLEST DAMS','1f6a7',2,1)}
+GEO={'mountain':('wd:Q8502','P2044','u M','TALLEST MOUNTAINS','1f3d4',6,1),'river':('wd:Q4022','P2043','u KM','LONGEST RIVERS','1f30a',12,.001),'island':('wd:Q23442','P2046','u KM²','BIGGEST ISLANDS','1f3dd',8,1e-6)}
 GC={'US':'USA','CN':'CHINA','IN':'INDIA','JP':'JAPAN','DE':'GERMANY','FR':'FRANCE','GB':'UK','IT':'ITALY','ES':'SPAIN','CA':'CANADA','BR':'BRAZIL','RU':'RUSSIA','AU':'AUSTRALIA','MX':'MEXICO','ID':'INDONESIA','TR':'TURKEY','CH':'SWITZERLAND','NO':'NORWAY','SE':'SWEDEN','NP':'NEPAL','PK':'PAKISTAN','AR':'ARGENTINA','CL':'CHILE','PE':'PERU','NZ':'NEW ZEALAND','ZA':'SOUTH AFRICA','KR':'SOUTH KOREA','IR':'IRAN','GR':'GREECE','PH':'PHILIPPINES','CO':'COLOMBIA','MY':'MALAYSIA','AE':'UAE','PL':'POLAND','UA':'UKRAINE','FI':'FINLAND','IS':'ICELAND','EG':'EGYPT','NG':'NIGERIA','KE':'KENYA','VN':'VIETNAM','TH':'THAILAND','AT':'AUSTRIA','RO':'ROMANIA','NL':'NETHERLANDS'}
 QID=dict(US='Q30',CN='Q148',IN='Q668',JP='Q17',DE='Q183',FR='Q142',GB='Q145',IT='Q38',ES='Q29',CA='Q16',BR='Q155',RU='Q159',AU='Q408',MX='Q96',ID='Q252',TR='Q43',CH='Q39',NO='Q20',SE='Q34',NP='Q837',PK='Q843',AR='Q414',CL='Q298',PE='Q419',NZ='Q664',ZA='Q258',KR='Q884',IR='Q794',GR='Q41',PH='Q928',CO='Q739',MY='Q833',AE='Q878',PL='Q36',UA='Q212',FI='Q33',IS='Q189',EG='Q79',NG='Q1033',KE='Q114',VN='Q881',TH='Q869',AT='Q40',RO='Q218',NL='Q55')
 # ---------- football
@@ -310,11 +310,18 @@ def build(sp):
         if len(c)<6: return None
         CC={x['cc']:nm(i) for i,x in S.countries().items()};CC['tw']='TAIWAN';v=staged([x[1] for x in c],sd)
         return race(sp['t'],'BY COUNTRY','n PEOPLE',[(CC.get(a,a.upper()),dict(cc=a,id=S.NUM.get(a)),v[i]) for i,(a,_) in enumerate(c)],None,f"Forbes real-time list, {J['date']}",'people','1f911',sd,True,static=True)
+    if k=='gc':
+        D={}
+        for r in S.cities():
+            if r[8]==sp['c'] and r[7] not in('PPLX','PPLH','PPLQ','PPLW') and r[1] not in('Brooklyn','Queens','Manhattan','The Bronx','Bronx','Staten Island'): D[r[2]]=max(D.get(r[2],0),int(r[14]))
+        D=sorted(D.items(),key=lambda x:-x[1])[:10]
+        if len(D)<8: return None
+        v=staged([x[1] for x in D],sd);return race('BIGGEST CITIES',f"IN {GC[sp['c']]}",'n PEOPLE',[(n.upper(),dict(em='1f306',cc=sp['c'].lower()),v[i]) for i,(n,_) in enumerate(D)],None,'GeoNames, city limits where available','places','1f306',sd,static=True)
     if k=='gw':
         q,p,f,t,em,fame,sc=GEO[sp['g']];c=sp['c']
         norm=f'?i p:{p} ?st.?st a wikibase:BestRank;psn:{p}/wikibase:quantityAmount ?v.' if f[0]=='u' else f'?i wdt:{p} ?v.'
-        typ='wdt:P31/wdt:P279*' if sp['g'] in('city','stadium','university','bridge') else 'wdt:P31'
-        rows=S.wikidata('SELECT ?iLabel (MAX(?v) AS ?x) WHERE{?i %s %s;wdt:P17 wd:%s;wikibase:sitelinks ?s.%s FILTER(?s>=%d)FILTER NOT EXISTS{?i wdt:P576 []}SERVICE wikibase:label{bd:serviceParam wikibase:language "en".}}GROUP BY ?i ?iLabel ORDER BY DESC(?x) LIMIT 14'%(typ,q,QID[c],norm,fame))
+        typ=q
+        rows=S.wikidata('SELECT ?iLabel (MAX(?v) AS ?x) WHERE{VALUES ?t{%s} ?i wdt:P31 ?t;wdt:P17 wd:%s;wikibase:sitelinks ?s.%s FILTER(?s>=%d)FILTER NOT EXISTS{?i wdt:P576 []}SERVICE wikibase:label{bd:serviceParam wikibase:language "en".}}GROUP BY ?i ?iLabel ORDER BY DESC(?x) LIMIT 14'%(typ,QID[c],norm,fame))
         D={}
         for r in rows:
             if not re.match(r'^Q\d+$|.*(metropolitan|urban area|county|region)',r['iLabel'],re.I): D[re.sub(r'\s*\(.*','',r['iLabel'])]=max(float(r['x'])*sc,D.get(r['iLabel'],0))
@@ -398,6 +405,7 @@ def pools(rnd):
     for t,f in(('MOST BILLIONAIRES',{}),('MOST WOMEN BILLIONAIRES',{'g':'f'}),('MOST BILLIONAIRES UNDER 50',{'hi':50}),('MOST BILLIONAIRES OVER 80',{'lo':80})): add('bc',t,f)
     for g in GEO:
         for c in GC: P['gw'].append((list(GC).index(c)/14+rnd.random()*2,dict(k='gw',g=g,c=c)))
+    for c in GC: P['gc'].append((rnd.random(),dict(k='gc',c=c)))
     for c in range(len(FR)):
         for m in 'wgc': P['sp'].append((rnd.random(),dict(k='fr',c=c,m=m)))
     for y in range(1920,2021,10):
@@ -411,7 +419,7 @@ def pools(rnd):
 VSK={'c2','f2','a2','p2'};CTRY={'wb','ow','bc','or','fr'}
 def plan(seed=2027,days=365,check=True):
     rnd=random.Random(seed);P=pools(rnd);good=collections.defaultdict(list);seen=set();bad=0
-    need=dict(wb=560,ow=300,mil=70,c2=190,f2=130,a2=230,ar=110,p2=180,pr=170,gw=200,sp=190);n=0
+    need=dict(gc=45,wb=640,ow=300,mil=70,c2=190,f2=130,a2=230,ar=110,p2=180,pr=170,gw=14,sp=250);n=0
     for k,q in need.items():
         for sp in P[k]:
             if len(good[k])>=q: break
@@ -423,7 +431,7 @@ def plan(seed=2027,days=365,check=True):
         print(k,len(good[k]),'of',q,file=sys.stderr)
     for v in good.values(): rnd.shuffle(v)
     # six different lanes a day
-    lanes=[['wb'],['c2','f2'],['a2','ar'],['p2','pr'],['ow','mil'],['sp','gw','wb']];out=[];last={}
+    lanes=[['wb'],['c2','f2'],['a2','ar'],['p2','pr'],['ow','mil'],['sp','sp','gw','gc','wb']];out=[];last={}
     for d in range(days):
         day=[]
         for ln in lanes:
