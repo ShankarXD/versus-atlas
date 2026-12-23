@@ -1,0 +1,9 @@
+node_modules/
+out/
+.cache/
+__pycache__/
+src_data/
+*.log
+*.tgz
+samp.py
+fetch*.py

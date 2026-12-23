@@ -1,0 +1,43 @@
+name: Post reels
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: 'Test only, no posting: "day clip", e.g. 3 2'
+        default: ''
+permissions: {contents: write}
+concurrency: {group: post, cancel-in-progress: false}
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - id: check
+        env: {FB_PAGE_ID: '${{ secrets.FB_PAGE_ID }}', FB_PAGE_TOKEN: '${{ secrets.FB_PAGE_TOKEN }}'}
+        run: |
+          python3 run.py --check
+          if [ -n "${{ inputs.dry && 'x' || '' }}" ]; then echo go=1 >> "$GITHUB_OUTPUT"; fi
+      - if: steps.check.outputs.go == '1'
+        uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm}
+      - if: steps.check.outputs.go == '1'
+        run: |
+          npm ci --no-audit --no-fund
+          which ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          pip install -q --break-system-packages numpy scipy || pip install -q numpy scipy
+          git config user.name "versus-atlas-bot"; git config user.email "bot@users.noreply.github.com"
+      - name: Make and post
+        if: steps.check.outputs.go == '1'
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          DRY: ${{ inputs.dry }}
+          CHROME: /usr/bin/google-chrome
+        run: |
+          if [[ "$DRY" =~ ^[0-9]+\ [1-6]$ ]]; then python3 run.py --dry $DRY; else python3 run.py; fi
+      - if: ${{ inputs.dry != '' }}
+        uses: actions/upload-artifact@v4
+        with: {name: reel, path: out/reel.mp4, retention-days: 5}
