@@ -14,8 +14,14 @@ def api(m,p,d=None,f=None):
 def env(p):
     try:return dict(l.strip().split('=',1) for l in open(os.path.expanduser(p)) if '=' in l and l[0]!='#')
     except OSError:return {}
-print('\n=== Versus Atlas: connect ===\n\nPaste the token from Graph API Explorer, then press Enter. Nothing will show as you paste. That is normal.')
-t=getpass.getpass('Token: ').strip()
+def ask(label):
+    """Use the token you just copied. Nothing is shown on screen, and the clipboard is cleared afterwards."""
+    input(label+'\nCopy it, then press Enter here (no need to paste). ')
+    v=subprocess.run(['pbpaste'],capture_output=True,text=True).stdout.strip()
+    if not v.startswith('EAA') or ' ' in v or len(v)<60: v=getpass.getpass('That did not look like a token. Paste it here (it stays hidden): ').strip()
+    subprocess.run(['pbcopy'],input='',text=True);return v
+print('\n=== Versus Atlas: connect ===\n')
+t=ask('STEP 1: in the Graph API Explorer tab, press Generate Access Token, then the copy button.')
 have={x['permission'] for x in api('GET','me/permissions',{'access_token':t}).get('data',[]) if x['status']=='granted'};miss=[p for p in NEED if p not in have]
 if not have: sys.exit('That token was not accepted. Copy it again and re-run.')
 if miss: print('\n! Missing permissions:',', '.join(miss))
@@ -27,8 +33,8 @@ if info.get('expires_at',1)!=0 and info.get('expires_at',1)-time.time()<5*86400:
     if l.get('access_token'): t=l['access_token']
     else:
         subprocess.run(['open','https://developers.facebook.com/tools/debug/accesstoken/'])
-        print('\nThis token only lasts about an hour. In the page that just opened: paste the token, press Debug, scroll down,\npress "Extend Access Token", then copy the NEW long token and paste it here.')
-        t=getpass.getpass('Long token: ').strip()
+        subprocess.run(['pbcopy'],input=t,text=True)
+        t=ask('\nSTEP 2: make it last. In the page that just opened: paste (Cmd+V), press Debug, scroll down,\npress "Extend Access Token", then copy the NEW long token.')
 P=[p for p in api('GET','me/accounts',{'limit':100,'fields':'id,name,access_token,instagram_business_account{username}','access_token':t}).get('data',[]) if p['id']=='61597804838367' or p['name']=='Versus Atlas']
 if not P: sys.exit('The Versus Atlas Page is not included. In Explorer press Generate Access Token, choose "Edit settings", tick Versus Atlas, then re-run.')
 p=P[0];k=p['access_token']
