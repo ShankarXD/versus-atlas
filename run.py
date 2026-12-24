@@ -80,8 +80,13 @@ def main():
     if not(PAGE and TOK): print('Waiting for FB_PAGE_ID and FB_PAGE_TOKEN secrets.');return
     now=datetime.datetime.now(TZ)
     if not state['start']: state['start']=str(now.date())
+    for n in range(2):                       # catch up two at most per run
+        if n: time.sleep(600)
+        if not post_next(): return
+def post_next():
+    now=datetime.datetime.now(TZ)
     todo=due(now)
-    if not todo: print('Nothing due.');return
+    if not todo: print('Nothing due.');return False
     if len(todo)>1: # after an outage the rest follow on later runs, never a burst
         print(len(todo),'due; posting one now')
     d,i=todo[0];ig=retry(ig_id);sp,t,mp4,th=make(d,i);c=t['caption'];rec=dict(topic=sp['_'],at=now.isoformat(timespec='minutes'));err=[]
@@ -92,4 +97,5 @@ def main():
     if err: state['last_error']=err
     save(f"Day {d} clip {i}: {sp['_']}")
     if err: raise SystemExit('\n'.join(err))
+    return len(todo)>1
 main()

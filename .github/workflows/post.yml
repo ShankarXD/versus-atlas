@@ -1,8 +1,8 @@
 name: Post reels
 on:
   schedule:
-    # covers the six US-Eastern slots in summer and winter time, each with a backup run
-    - cron: '52 0,2,3,11,12,15,16,18,19,21,22,23 * * *'
+    # GitHub drops many scheduled runs, so ask often; a run with nothing due ends in seconds
+    - cron: '3-59/10 * * * *'
   workflow_dispatch:
     inputs:
       dry:
@@ -13,7 +13,7 @@ concurrency: {group: post, cancel-in-progress: false}
 jobs:
   post:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
       - id: check
