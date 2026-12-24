@@ -2,7 +2,7 @@ name: Post reels
 on:
   schedule:
     # GitHub drops many scheduled runs, so ask often; a run with nothing due ends in seconds
-    - cron: '3-59/10 * * * *'
+    - cron: '23 * * * *'
   workflow_dispatch:
     inputs:
       dry:
