@@ -80,6 +80,7 @@ Write one line for each moment. Never go over the word limit.
         if best is None or bad<best[0]: best=(bad,out)
         if bad<=1: break
     return best and best[1]
+if not speech.KEY and '--backup' not in sys.argv: print('no voice key yet, music only');sys.exit()
 L=script() or [s['fb'] for s in S]
 for s,l in zip(S,L): s['t']=l;print(f"{s['at']:5.1f}s {s['room']:4.1f}s | {l}",flush=True)
 voice=['Puck','Fenrir','Laomedeia','Sadachbia','Zephyr','Achird','Aoede','Charon'][T['seed']%8]
