@@ -97,11 +97,21 @@ elif os.path.exists('kokoro-v1.0.int8.onnx'):
     k=Kokoro('kokoro-v1.0.int8.onnx','voices-v1.0.bin');v=['am_puck','am_fenrir','af_heart','am_michael','af_bella','bm_george'][T['seed']%6]
     for s in S: C.append(k.create(s['t'],voice=v,speed=1.12,lang='en-gb' if v[0]=='b' else 'en-us')[0].astype(np.float64))
 else: print('no voice available, music only');sys.exit()
+def fader(spans,n,low,SR=44100,down=.32,up=.75,hold=.55):
+    """music level: glides down just before a voice starts, stays down through short pauses, rises gently after it"""
+    S=[]
+    for a,b in sorted(spans):
+        if S and a-S[-1][1]<hold+up*.5: S[-1][1]=max(b,S[-1][1])
+        else: S.append([a,b])
+    t=np.arange(n)/SR;g=np.ones(n);sm=lambda u:(lambda v:v*v*(3-2*v))(np.clip(u,0,1))
+    for a,b in S: g=np.minimum(g,1-(1-low)*sm((t-(a-down))/down)*(1-sm((t-b-.12)/up)))
+    return g
+spans=[]
 m,_=sf.read(f'out/{ID}.wav');m=m if m.ndim>1 else np.stack([m,m],1);n=len(m);v=np.zeros(n);free=0
 for i,(s,q) in enumerate(zip(S,C)):
     loud=np.where(np.convolve(np.abs(q),np.ones(480)/480,'same')>.008)[0]
     if len(loud): q=q[max(0,loud[0]-240):loud[-1]+1200]
     at=max(s['at'],free+.05);room=max(1.0,(S[i+1]['at'] if i+1<len(S) else END-.3)-at-.08);d=len(q)/speech.SR;sp=min(1.3,max(1,d/room));sf.write('out/_n.wav',q/np.abs(q).max()*.8,speech.SR)
-    subprocess.run(['ffmpeg','-y','-v','error','-i','out/_n.wav','-af',f'atempo={sp:.3f},aresample={SR}','out/_m.wav'],check=True);q,_=sf.read('out/_m.wav');q=q*(.13/np.sqrt((q**2).mean()));q=np.tanh(q*1.3)/1.2;j=int(at*SR);q=q[:max(0,n-j)];v[j:j+len(q)]+=q;free=at+len(q)/SR
+    subprocess.run(['ffmpeg','-y','-v','error','-i','out/_n.wav','-af',f'atempo={sp:.3f},aresample={SR}','out/_m.wav'],check=True);q,_=sf.read('out/_m.wav');q=q*(.13/np.sqrt((q**2).mean()));q=np.tanh(q*1.3)/1.2;j=int(at*SR);q=q[:max(0,n-j)];v[j:j+len(q)]+=q;free=at+len(q)/SR;spans.append((at,free))
     if sp>1.05: print(f'   line {i+1} sped up {sp:.2f}')
-e=np.convolve(np.abs(v)>.006,np.ones(int(.22*SR))/int(.22*SR),'same');duck=1-.68*np.clip(e*1.7,0,1);o=m*.8*duck[:,None]+v[:,None]*1.35;o=np.tanh(o*1.05);o*=.84/np.abs(o).max();sf.write(f'out/{ID}.wav',o,SR);json.dump([dict(at=s['at'],t=s['t']) for s in S],open(f'out/{ID}.say.json','w'));print('narrated by',voice if r else v if isinstance(v,str) else 'backup voice')
+duck=fader(spans,n,.20,down=.28,up=.6,hold=.3);o=m*.8*duck[:,None]+v[:,None]*1.35;o=np.tanh(o*1.05);o*=.84/np.abs(o).max();sf.write(f'out/{ID}.wav',o,SR);json.dump([dict(at=s['at'],t=s['t']) for s in S],open(f'out/{ID}.say.json','w'));print('narrated by',voice if r else v if isinstance(v,str) else 'backup voice')
