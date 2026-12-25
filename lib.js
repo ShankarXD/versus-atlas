@@ -40,7 +40,7 @@ export const plate=(s,y,c,X=540)=>{x.font='700 54px Barlow';const w=Math.min(960
 export const badge=(a,b,X,Y,q)=>pop(q,X,Y,()=>{x.save();x.translate(X,Y);x.rotate(-.05);x.fillStyle='#ff2d55';x.beginPath();x.roundRect(-235,-78,470,150,26);x.fill();text(a,0,-14,56,'#fff',{b:1,st:.01,max:430});text(b,0,55,64,'#ffe27a',{st:.01,max:430});x.restore()});
 const wrap=(s,n)=>{if(s.length<=n)return[s];const w=s.split(' ');let b=1e9,k=1;for(let i=1;i<w.length;i++){const d=Math.abs(w.slice(0,i).join(' ').length-w.slice(i).join(' ').length);if(d<b){b=d;k=i}}return[w.slice(0,k).join(' '),w.slice(k).join(' ')]};
 export const header=(a=1)=>{const L=wrap(topic.title,24);x.globalAlpha=a;if(L.length==1){text(L[0],540,288,92,'#fff',{max:940});text(topic.sub,540,356,50,ACC,{max:900,b:1})}else{text(L[0],540,240,74,'#fff',{max:940});text(L[1],540,322,74,'#fff',{max:940});text(topic.sub,540,378,46,ACC,{max:900,b:1})}x.globalAlpha=1};
-export const mark=(y=1592)=>{x.globalAlpha=.7;text('@VERSUS.ATLAS',540,y,34,'#fff',{b:1,st:.08});x.globalAlpha=1};
+export const mark=(y=1592)=>{x.globalAlpha=.7;text('VERSUS ATLAS',540,y,34,'#fff',{b:1,st:.08});x.globalAlpha=1};
 export const V=new T.Vector3(),pj=(a,b,c)=>{V.set(a,b,c).project(C);return[(V.x+1)*540,(1-V.y)*960]};
 export const flash=(z,big)=>{if(z>=0&&z<.45){x.fillStyle=`rgba(255,250,230,${(1-z/.45)*(big?.85:.45)})`;x.fillRect(0,0,W,H)}};
 // ---- waving banner

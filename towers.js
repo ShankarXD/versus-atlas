@@ -71,5 +71,5 @@ window.draw=f=>{const t=f/FPS,bt=t/B;uT.value=t;let cur=-1;it.forEach((d,i)=>{if
  else{const q=bt-FIN-1.5;if(q>0)pop(q*2,()=>{text(topic.payoff[0],360,130,'#fff',{max:900});text(topic.payoff[1],530,165,'#ffc24b',{max:900});text(topic.payoff[2],630,66,'#fff',{f:'Barlow',w:700,max:900})});if(q>4)pop((q-4)*2,()=>{const c=topic.cta;text(c[0],985,84,'#fff',{x:400,max:620});text(c[1],1085,84,'#ffc24b',{x:400,max:620})});if(q>3.5)text(topic.source,1150,34,'#d9cdea',{f:'Barlow',w:700,x:400})}
  if(!isFin&&!(cur>=0&&big(cur)&&bt-it[cur].b0<it[cur].hit+.3)){x.fillStyle='rgba(14,6,32,.86)';x.beginPath();x.roundRect(150,1572,780,92,46);x.fill();text(topic.key,1637,54,'#ffd98a',{f:'Barlow',w:700,max:720})}
  it.forEach(d=>{const z=bt-d.b0-d.hit;if(z>=0&&z<.35){x.fillStyle=`rgba(255,240,220,${(1-z/.35)*(d.len>4?.6:.22)})`;x.fillRect(0,0,W,H)}});
- text('@VERSUS.ATLAS',1700,34,'rgba(255,255,255,.7)',{f:'Barlow',w:700});if(bt<4)text(tp.title+' '+tp.sub,900,64,ACC,{max:920});return done()};
+ text('VERSUS ATLAS',1700,34,'rgba(255,255,255,.7)',{f:'Barlow',w:700});if(bt<4)text(tp.title+' '+tp.sub,900,64,ACC,{max:920});return done()};
 window.ready=1;
