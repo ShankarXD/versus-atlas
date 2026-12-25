@@ -40,7 +40,7 @@ def ig_id(): return call('GET',f'{API}/{PAGE}?fields=instagram_business_account&
 def instagram(mp4,c,ig,thumb):
     size=os.path.getsize(mp4)
     def up():
-        m=call('POST',f'{API}/{ig}/media',dict(media_type='REELS',is_ai_generated='true',upload_type='resumable',caption=(c['text']+'\n\n'+c['tags'])[:2150],share_to_feed='true',thumb_offset=thumb,access_token=TOK))
+        m=call('POST',f'{API}/{ig}/media',dict(media_type='REELS',is_ai_generated='true',upload_type='resumable',caption=(c['text']+'\n\n'+' '.join(c['tags'].split()[:5]))[:2150],share_to_feed='true',thumb_offset=thumb,access_token=TOK))
         call('POST',m.get('uri') or f"https://rupload.facebook.com/ig-api-upload/{CFG['graph_version']}/{m['id']}",headers=[f'Authorization: OAuth {TOK}','offset: 0',f'file_size: {size}','Content-Type: application/octet-stream'],file=mp4)
         for _ in range(60):
             s=call('GET',f"{API}/{m['id']}?fields=status_code,status&access_token={urllib.parse.quote(TOK)}")
@@ -94,7 +94,10 @@ def post_next():
     if not todo: print('Nothing due.');return False
     if len(todo)>1: # after an outage the rest follow on later runs, never a burst
         print(len(todo),'due; posting one now')
-    d,i=todo[0];ig=retry(ig_id);sp,t,mp4,th=make(d,i);c=t['caption'];rec=dict(topic=sp['_'],at=now.isoformat(timespec='minutes'));err=[]
+    d,i=todo[0];ig=None
+    try: ig=retry(ig_id)
+    except Exception as e: print('instagram link not readable, Facebook only:',clean(e),flush=True)
+    sp,t,mp4,th=make(d,i);c=t['caption'];rec=dict(topic=sp['_'],at=now.isoformat(timespec='minutes'));err=[]
     for name,fn in(('facebook',lambda:facebook(mp4,c)),('instagram',lambda:instagram(mp4,c,ig,th) if ig else None)):
         try: rec[name]=fn();print(name,rec[name],flush=True)
         except Exception as e: err.append(f'{name}: {clean(e)}')
