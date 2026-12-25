@@ -240,6 +240,9 @@ NON={'de':'GERMANY','ru':'RUSSIA / USSR','cz':'CZECHIA / CZECHOSLOVAKIA','rs':'S
 RND=[('SP.POP.TOTL','POPULATION','n'),('NY.GDP.MKTP.CD','ECONOMY (GDP)','$'),('NY.GDP.PCAP.CD','GDP PER PERSON','$'),('MS.MIL.XPND.CD','MILITARY BUDGET','$'),('MS.MIL.TOTL.P1','ARMED FORCES','n'),('SP.DYN.LE00.IN','LIFE EXPECTANCY','u YEARS'),('AG.SRF.TOTL.K2','LAND SIZE','u KM²'),('IT.NET.USER.ZS','PEOPLE ONLINE','%'),('AG.LND.FRST.K2','FOREST AREA','u KM²'),('NE.EXP.GNFS.CD','EXPORTS','$'),('IS.AIR.PSGR','AIRLINE PASSENGERS','n'),('SP.URB.TOTL.IN.ZS','CITY DWELLERS','%'),('IP.JRN.ARTC.SC','SCIENCE PAPERS','n'),('FI.RES.TOTL.CD','NATIONAL RESERVES','$')]
 STAR=s('USA CHN IND RUS GBR FRA DEU JPN BRA ITA CAN KOR MEX ESP AUS TUR SAU IRN PAK IDN EGY ZAF NGA ARG UKR POL SWE CHE NLD ISR GRC NPL BGD VNM PHL THA MYS SGP ARE QAT KEN ETH MAR COL CHL PER NZL NOR IRL PRT')
 def d2(a,b): return dict(a=a,b=b)
+def named(sp,sub):
+    # in the finished plan 't' holds the chart type, so the title comes from the full name
+    f=sp.get('_','');return f[:-len(sub)].strip() if f.endswith(sub) else f or sp['t']
 def build(sp):
     k=sp['k'];sd=sp['s']
     if k=='wb':
@@ -295,7 +298,7 @@ def build(sp):
         J=S.rich();L=[p for p in J['list'] if match(p,sp['f'])][:24 if k=='ph' else 10]
         if len(L)<6: return None
         n=lambda p:re.sub(r' & family| Knowles-Carter','',p['name']).upper();av=lambda p:dict(cc=p['citizenship'],em=who(p['uri'],p),person=1)
-        if k=='pr': v=staged([p['networth']*1e6 for p in L],sd);return race(sp['t'],'BY NET WORTH','$',[(n(p),av(p),v[i]) for i,p in enumerate(L)],None,f"Forbes real-time estimates, {J['date']}",'people','1f4b0',sd,True,static=True)
+        if k=='pr': v=staged([p['networth']*1e6 for p in L],sd);return race(named(sp,'BY NET WORTH'),'BY NET WORTH','$',[(n(p),av(p),v[i]) for i,p in enumerate(L)],None,f"Forbes real-time estimates, {J['date']}",'people','1f4b0',sd,True,static=True)
         raw={};
         for p in L[:16]:
             h=S.rich_hist(p['uri']);
@@ -303,13 +306,13 @@ def build(sp):
             for d,x in h.items(): y,m=int(d[:4]),int(d[5:7]);raw[p['uri']][y*12+m-1]=x[1]*1e6
         r=series(raw,10,span=84)
         if not r: return None
-        T,o=r;by={p['uri']:p for p in L};q=race(sp['t'],'NET WORTH RACE','$',[(n(by[u]),av(by[u]),v) for u,v in o.items()],T,'Forbes real-time estimates','people','1f4b0',sd,True)
+        T,o=r;by={p['uri']:p for p in L};q=race(named(sp,'NET WORTH RACE'),'NET WORTH RACE','$',[(n(by[u]),av(by[u]),v) for u,v in o.items()],T,'Forbes real-time estimates','people','1f4b0',sd,True)
         q['months']=1;q['facts']=[[x.replace(str(T[0]),str(T[0]//12)) for x in f] for f in q['facts']];return q
     if k=='bc':
         J=S.rich();c=collections.Counter(p['citizenship'] for p in J['list'] if match(p,sp['f'])).most_common(10)
         if len(c)<6: return None
         CC={x['cc']:nm(i) for i,x in S.countries().items()};CC['tw']='TAIWAN';v=staged([x[1] for x in c],sd)
-        return race(sp['t'],'BY COUNTRY','n PEOPLE',[(CC.get(a,a.upper()),dict(cc=a,id=S.NUM.get(a)),v[i]) for i,(a,_) in enumerate(c)],None,f"Forbes real-time list, {J['date']}",'people','1f911',sd,True,static=True)
+        return race(named(sp,'BY COUNTRY'),'BY COUNTRY','n PEOPLE',[(CC.get(a,a.upper()),dict(cc=a,id=S.NUM.get(a)),v[i]) for i,(a,_) in enumerate(c)],None,f"Forbes real-time list, {J['date']}",'people','1f911',sd,True,static=True)
     if k=='gc':
         D={}
         for r in S.cities():
@@ -464,7 +467,7 @@ def words(t,sp):
         l1=f"{tt} {t['sub'].title().replace('G20','G20')} 📊";y=t.get('times');l2=(f"Real numbers, year by year, from {y[0]} to {y[-1]}." if y and not t.get('months') else f"The race from {y[0]//12} to {y[-1]//12}." if y else 'Watch the numbers climb until the top 3 step up.');ask=r.choice(ASK);tags=['#top10','#ranking']+(['#'+re.sub(r'\W','',x['n'].title()) for x in t['items'][:3]] if r.random()<.6 else ['#datavisualization','#didyouknow'])
     tags+=TAG.get(t['cat'],'').split()+r.sample(['#facts','#comparison','#data','#viral','#reels','#learnontiktok'[:0] or '#learn','#world','#trending'],3)
     tags=list(dict.fromkeys(x for x in tags if len(x)>2))[:11]
-    return dict(text=f"{l1}\n\n{r.choice(HVS if vs else HOOK)}\n{l2}\n\n{ask}\n\n📌 Source: {t['source']}\nFollow Versus Atlas for 6 new battles every day.",tags=' '.join(tags),title=tt[:90])
+    return dict(text=f"{l1}\n\n{r.choice(HVS if vs else HOOK)}\n{l2}\n\n{ask}\n\n📌 Source: {t['source']}\nFollow Versus Atlas for 6 new battles every day.",tags=' '.join(tags[:6]),title=tt[:90])
 def topic(sp):
     t=build(sp)
     if not t: raise ValueError('not enough live data')

@@ -1,0 +1,106 @@
+"""Commentary for a comparison reel: writes what a presenter would say at each beat, has it acted by a natural voice, and mixes it over the music.
+python3 narr.py <id>   needs out/<id>.json, out/<id>.tl.json, out/<id>.wav"""
+import json,os,random,re,subprocess,sys,urllib.request
+import numpy as np,soundfile as sf
+import speech
+ID=sys.argv[1];T=json.load(open(f'out/{ID}.json'));TL=json.load(open(f'out/{ID}.tl.json'));B=60/TL['bpm'];END=TL['end']*B;R=random.Random(T['seed']);K=T['template'];SR=44100
+UN={'MT':'million tonnes','KG':'kilos','TWH':'terawatt hours','GWH':'gigawatt hours','KM':'kilometres','KM/H':'kilometres an hour','G':'grams','T':'tonnes','M':'metres','CM':'centimetres','SQ KM':'square kilometres','KM²':'square kilometres','%':'percent','YRS':'years'}
+up=lambda s:s[:1].upper()+s[1:]
+KEEP={'USA','UK','UAE','CO2','GDP','G20','G7','EU','NATO','IQ','TV','TEU','DR','UN','AI','F1','NBA','FIFA'}
+def low(s):
+    o=[];place=False
+    for w in s.replace('₂','2').split():
+        k=w.strip('(),:');o.append(w if k in KEEP else w.capitalize() if place and k not in('THE','AND','OF','WORLD') else w.lower());place=(place and k not in('BY',)) or k in('IN','FROM')
+    return ' '.join(o).replace(' / ',' or ').replace('&','and')
+def name(s): return ' '.join(w if w in('USA','UK','UAE','DR') else w.capitalize() for w in s.split())
+def say(v): # "10,893 MT" -> "10,893 million tonnes"
+    v=re.sub(r'(\d)\.0\b',r'\1',v)
+    for u in sorted(UN,key=len,reverse=True):
+        if v.endswith(' '+u): return v[:-len(u)]+UN[u]
+    return v.lower().replace('$','$')
+import topics
+F=lambda v,f:say(topics.F(v,f))
+title=low(T['title']);sub=low(T['sub']);S=[]
+def slot(at,end,facts,fb): S.append(dict(at=round(at*B,2),room=round((end-at)*B,2),facts=facts,fb=fb))
+if K=='versus':
+    a,b=[name(x['n']) for x in T['vs']];rd=T['rounds'];P=TL['passes'];L=P[1]-P[0] if len(P)>1 else 10;win=TL['big'][-1];sc=[0,0]
+    slot(.3,P[0]+.6,f'{a} against {b}, {len(rd)} rounds. Ask who wins, make people pick a side.',f'{a} or {b}? Pick one. Now.')
+    for i,r in enumerate(rd):
+        w=None if abs(r['a']-r['b'])<1e-9 else 0 if r['a']>r['b'] else 1
+        if w is not None: sc[w]+=1
+        x,y=F(r['a'],r['fmt']),F(r['b'],r['fmt']);n=[a,b][w] if w is not None else 'nobody'
+        slot(P[i]+.8,P[i]+L+.3,f"round {i+1}, {low(r['t'])}: {a} {x}, {b} {y}. The higher number wins the point: {n}. Score now {sc[0]} to {sc[1]}.",f"{low(r['t']).split(' or ')[0].capitalize()}. {n}, with {[x,y][w]}." if w is not None else f"{low(r['t']).capitalize()}. It's a tie.")
+    W=None if sc[0]==sc[1] else [a,b][sc[1]>sc[0]]
+    slot(win,win+9,f"final result: {W or 'a draw'}, {max(sc)} to {min(sc)}. The big reveal.",f"{W} takes it, {max(sc)} to {min(sc)}!" if W else f"It's a draw. {sc[0]} all!")
+    slot(win+9.3,TL['end']-.6,'ask one short question that makes people comment, about this exact result','Did you see that coming?')
+else:
+    it=sorted(T['items'],key=lambda d:-d['v'][-1])[:10];N=[name(d['n']) for d in it];V=[F(d['v'][-1],T['fmt']) for d in it];fx=[' / '.join(low(z) for z in q) for q in T['facts']];yrs=f" from {T['times'][0]} to {T['times'][-1]}" if T.get('times') else ''
+    lead=sorted(T['items'],key=lambda d:-d['v'][0])[0]['n'] if T.get('times') else None
+    ctx=f"{title} {sub}{yrs}."
+    if K=='towers':
+        P=TL['passes'];big=TL['big'];n=len(P);A=sorted(T['items'],key=lambda d:d['v'][-1])[-n:];nm=lambda i:name(A[i]['n']);va=lambda i:F(A[i]['v'][-1],T['fmt'])
+        slot(.3,P[1]+1,ctx+' Open with a question or a bold claim that makes people stay.',f'{up(title)} {sub}. Watch how fast this gets out of hand.')
+        slot(P[2]+.3,P[4]+1,f'{nm(2)} has {va(2)}, {nm(3)} has {va(3)}. They look big now, but not for long.',f'{nm(3)}, {va(3)}. Looks huge, right? Just wait.')
+        slot(P[5]+.3,P[n-2]-.5,f'{nm(n-3)} is third with {va(n-3)}.',f'{nm(n-3)} takes third with {va(n-3)}.')
+        slot(P[n-2]+.8,P[n-1]-.2,f'second place: {nm(n-2)} with {va(n-2)}.',f'Second place, {nm(n-2)}. {va(n-2)}.')
+        slot(P[n-1]+2.2,TL['end']-10.5,f'number one: {nm(n-1)} with {va(n-1)}. {fx[0]}. The big reveal: hold the name back for a moment.',f'And number one... {nm(n-1)}! {va(n-1)}.')
+        slot(TL['end']-9.6,TL['end']-1,'ask one short question that makes people comment, about this exact result','Would you have guessed that?')
+    else:
+        slot(.3,8.5,ctx+(f' {name(lead)} is ahead at the start.' if lead else '')+' Open with a question or a bold claim that makes people stay. Do not say who wins.',f'{up(title)} {sub}. Who do you think comes first?')
+        o=[x for x in N[3:7]];slot(13,24,f'the chart is moving{yrs}. Outside the top three: {", ".join(f"{n} {v}" for n,v in zip(N[3:7],V[3:7]))}. Say one surprising true thing about who misses the top three.' ,f'And look, {o[0] if o else N[-1]} does not even make the top three.')
+        slot(28,39,'tension before the podium: the top three are about to lock in. Do not name them.','Keep your eyes on the top. It is about to lock in.')
+        slot(44,51.8,f'third place: {N[2]} with {V[2]}.',f'Third place, {N[2]}. {V[2]}.')
+        slot(52,59.8,f'second place: {N[1]} with {V[1]}.',f'Second, {N[1]}, with {V[1]}.')
+        slot(60.3,71.5,f'number one: {N[0]} with {V[0]}. {fx[0]}. Build up for a second, then the name.',f'And number one... {N[0]}! {V[0]}.')
+        slot(72.3,79.2,'ask one short question that makes people comment, about this exact result','Did you expect that?')
+for s in S: s['max']=max(4,int(s['room']*2.75))
+nums=lambda s:set(re.sub(r'[,]','',x).rstrip('.') for x in re.findall(r'\d[\d,.]*',s))
+def script():
+    if not speech.KEY: return None
+    p=f"""You are the voice of a fast comparison video: "{T['title']} {T['sub']}". You talk like a quick, funny friend who cannot believe these numbers, never like an advert or a news reader. Short spoken sentences, contractions, small reactions like "wait", "no way", "okay". Vary how each line starts. Round long numbers the way people say them only if the result is still true ("almost 60 million"), or keep them exact. Use only the facts given: no other numbers, no reasons or explanations that are not given.
+
+Write one line for each moment. Never go over the word limit.
+"""+'\n'.join(f"{i+1}. (at most {s['max']} words) {s['facts']}" for i,s in enumerate(S))+'\n\nAnswer only with JSON: {"lines": ["...", ...]} with exactly '+str(len(S))+' lines. Plain words only: no emojis, no hashtags, no stage directions.'
+    try: ms=[m['name'] for m in json.load(urllib.request.urlopen(urllib.request.Request(speech.G+'/models?pageSize=300',headers={'x-goog-api-key':speech.KEY}),timeout=60))['models']]
+    except Exception as e: print('no model list',repr(e)[:80]);return None
+    z=sorted([m for m in ms if re.fullmatch(r'models/gemini-\d+(\.\d+)?-flash(-lite)?',m)],key=lambda m:('lite' in m,-float(re.search(r'gemini-(\d+(?:\.\d+)?)',m)[1])))
+    lite=[m for m in z if 'lite' in m];full=[m for m in z if 'lite' not in m];best=None
+    for m in lite[:2]+full[:3]+lite[2:]:
+        try:
+            r=json.load(urllib.request.urlopen(urllib.request.Request(f'{speech.G}/{m}:generateContent',json.dumps(dict(contents=[dict(parts=[dict(text=p)])],generationConfig=dict(temperature=1,responseMimeType='application/json',maxOutputTokens=6000))).encode(),{'Content-Type':'application/json','x-goog-api-key':speech.KEY}),timeout=90))
+            L=json.loads(''.join(q.get('text','') for q in r['candidates'][0]['content']['parts'] if not q.get('thought')))['lines']
+        except Exception as e: print('  script',m[7:],repr(e)[:90].replace(speech.KEY,'***'));continue
+        if len(L)!=len(S): continue
+        out=[];bad=0
+        for l,s in zip(L,S):
+            l=re.sub(r'\s+',' ',re.sub(r'[*_#"“”]','',str(l)).replace('—',', ').replace('–',', ').replace('’',"'")).strip();known=nums(s['facts']+' '+T['title']+' '+T['sub'])
+            ok=len(l.split())<=s['max']+2 and all(n in known or any(k.split('.')[0]==n.split('.')[0] or(len(n)<=3 and k.startswith(n[:2])) for k in known) for n in nums(l) if n not in('1','2','3','10','100'))
+            bad+=not ok;out.append(l if ok else s['fb'])
+        print('  script',m[7:],'replaced',bad,'of',len(L))
+        if best is None or bad<best[0]: best=(bad,out)
+        if bad<=1: break
+    return best and best[1]
+L=script() or [s['fb'] for s in S]
+for s,l in zip(S,L): s['t']=l;print(f"{s['at']:5.1f}s {s['room']:4.1f}s | {l}",flush=True)
+voice=['Puck','Fenrir','Laomedeia','Sadachbia','Zephyr','Achird','Aoede','Charon'][T['seed']%8]
+how=['curious, leaning in, quick']+['quick, natural, a little amused']*(len(S)-4)+['building up','excited, the big reveal','relaxed, straight to the listener']
+how=(how+['natural']*9)[:len(S)]
+r=speech.speak([dict(sp='Host',text=s['t'],style=h+', like a real person talking to a friend, never like an announcer') for s,h in zip(S,how)],{'Host':voice},'A quick, natural, lively voice, like a friend showing you something unbelievable on their phone. Real reactions, varied rhythm, small breaths. Not an advert, not a news reader.',need=.62)
+C=[]
+if r:
+    x,W=r;x=x.astype(np.float64)
+    for k,s in enumerate(S):
+        a=max(W[k-1][-1][2] if k else 0,W[k][0][1]-.12);b=min(W[k+1][0][1] if k+1<len(S) else len(x)/speech.SR,W[k][-1][2]+.28);q=x[int(a*speech.SR):int(max(a+.2,b)*speech.SR)].copy();f=min(200,len(q)//4);q[:f]*=np.linspace(0,1,f);q[-f:]*=np.linspace(1,0,f);C.append(q)
+elif os.path.exists('kokoro-v1.0.int8.onnx'):
+    from kokoro_onnx import Kokoro
+    k=Kokoro('kokoro-v1.0.int8.onnx','voices-v1.0.bin');v=['am_puck','am_fenrir','af_heart','am_michael','af_bella','bm_george'][T['seed']%6]
+    for s in S: C.append(k.create(s['t'],voice=v,speed=1.12,lang='en-gb' if v[0]=='b' else 'en-us')[0].astype(np.float64))
+else: print('no voice available, music only');sys.exit()
+m,_=sf.read(f'out/{ID}.wav');m=m if m.ndim>1 else np.stack([m,m],1);n=len(m);v=np.zeros(n);free=0
+for i,(s,q) in enumerate(zip(S,C)):
+    loud=np.where(np.convolve(np.abs(q),np.ones(480)/480,'same')>.008)[0]
+    if len(loud): q=q[max(0,loud[0]-240):loud[-1]+1200]
+    at=max(s['at'],free+.05);room=max(1.0,(S[i+1]['at'] if i+1<len(S) else END-.3)-at-.08);d=len(q)/speech.SR;sp=min(1.3,max(1,d/room));sf.write('out/_n.wav',q/np.abs(q).max()*.8,speech.SR)
+    subprocess.run(['ffmpeg','-y','-v','error','-i','out/_n.wav','-af',f'atempo={sp:.3f},aresample={SR}','out/_m.wav'],check=True);q,_=sf.read('out/_m.wav');q=q*(.13/np.sqrt((q**2).mean()));q=np.tanh(q*1.3)/1.2;j=int(at*SR);q=q[:max(0,n-j)];v[j:j+len(q)]+=q;free=at+len(q)/SR
+    if sp>1.05: print(f'   line {i+1} sped up {sp:.2f}')
+e=np.convolve(np.abs(v)>.006,np.ones(int(.22*SR))/int(.22*SR),'same');duck=1-.68*np.clip(e*1.7,0,1);o=m*.8*duck[:,None]+v[:,None]*1.35;o=np.tanh(o*1.05);o*=.84/np.abs(o).max();sf.write(f'out/{ID}.wav',o,SR);json.dump([dict(at=s['at'],t=s['t']) for s in S],open(f'out/{ID}.say.json','w'));print('narrated by',voice if r else v if isinstance(v,str) else 'backup voice')

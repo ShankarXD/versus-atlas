@@ -7,3 +7,5 @@ src_data/
 *.tgz
 samp.py
 fetch*.py
+*.onnx
+*.bin
