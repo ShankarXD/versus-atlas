@@ -37,6 +37,16 @@ def cover(v,jpg):
     except Exception: ok=False
     print('cover',ok or clean(r.stdout[:300]),flush=True);return ok
 def ig_id(): return call('GET',f'{API}/{PAGE}?fields=instagram_business_account&access_token={urllib.parse.quote(TOK)}').get('instagram_business_account',{}).get('id')
+def ig_report():
+    """says in the log whether Instagram can be reached, never the key itself"""
+    if not(PAGE and TOK): return
+    for f in('instagram_business_account{username}','connected_instagram_account{username}'):
+        try: print(f.split('{')[0],call('GET',f'{API}/{PAGE}?fields={urllib.parse.quote(f)}&access_token={urllib.parse.quote(TOK)}',t=30).get(f.split('{')[0],{}).get('username','none'),flush=True)
+        except Exception as e: print(f.split('{')[0],'error',clean(e)[:200],flush=True)
+    try:
+        d=call('GET',f'{API}/debug_token?input_token={urllib.parse.quote(TOK)}&access_token={urllib.parse.quote(TOK)}',t=30).get('data',{})
+        print('instagram permissions:',[g['scope']+(':chosen accounts '+str(len(g['target_ids'])) if 'target_ids' in g else ':all') for g in d.get('granular_scopes',[]) if 'instagram' in g['scope']] or 'none',flush=True)
+    except Exception as e: print('permissions not readable',clean(e)[:200],flush=True)
 def instagram(mp4,c,ig,thumb):
     size=os.path.getsize(mp4)
     def up():
@@ -80,7 +90,17 @@ def due(now):
 def main():
     if '--dry' in sys.argv:
         a=sys.argv[sys.argv.index('--dry')+1:];sp,t,f,_=make(int(a[0]),int(a[1]));print(sp['_'],'|',sp['t'],'\n---\n'+t['caption']['text']+'\n\n'+t['caption']['tags']);return
+    if '--insta' in sys.argv: # an earlier reel, Instagram only
+        a=sys.argv[sys.argv.index('--insta')+1:];k=f'{int(a[0])}-{int(a[1])}';rec=state['posted'].setdefault(k,{})
+        if rec.get('instagram'): raise SystemExit('already on Instagram')
+        ig=ig_id()
+        if not ig: ig_report();raise SystemExit('Instagram is not reachable with this key yet')
+        sp,t,mp4,th=make(int(a[0]),int(a[1]));rec['instagram']=instagram(mp4,t['caption'],ig,th);print('instagram',rec['instagram'],flush=True);save(f'{k} on Instagram')
+        try: print('link',call('GET',f"{API}/{rec['instagram']}?fields=permalink&access_token={urllib.parse.quote(TOK)}")['permalink'],flush=True)
+        except Exception as e: print(clean(e))
+        return
     if '--check' in sys.argv:
+        ig_report()
         n=len(due(datetime.datetime.now(TZ))) if state['start'] else 6;go=int(bool(PAGE and TOK and n));print('due',n,'ready',bool(PAGE and TOK));open(os.environ.get('GITHUB_OUTPUT','/dev/null'),'a').write(f'go={go}\n');return
     if not(PAGE and TOK): print('Waiting for FB_PAGE_ID and FB_PAGE_TOKEN secrets.');return
     now=datetime.datetime.now(TZ)

@@ -8,6 +8,9 @@ on:
       dry:
         description: 'Test only, no posting: "day clip", e.g. 3 2'
         default: ''
+      insta:
+        description: 'Put an earlier reel on Instagram: "day clip", e.g. 3 1'
+        default: ''
 permissions: {contents: write}
 concurrency: {group: "post${{ inputs.dry && '-test' || '' }}", cancel-in-progress: false}
 jobs:
@@ -21,7 +24,7 @@ jobs:
         env: {FB_PAGE_ID: '${{ secrets.FB_PAGE_ID }}', FB_PAGE_TOKEN: '${{ secrets.FB_PAGE_TOKEN }}'}
         run: |
           python3 run.py --check
-          if [ -n "${{ inputs.dry && 'x' || '' }}" ]; then echo go=1 >> "$GITHUB_OUTPUT"; fi
+          if [ -n "${{ (inputs.dry || inputs.insta) && 'x' || '' }}" ]; then echo go=1 >> "$GITHUB_OUTPUT"; fi
       - if: steps.check.outputs.go == '1'
         uses: actions/setup-node@v4
         with: {node-version: 22, cache: npm}
@@ -44,9 +47,10 @@ jobs:
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           DRY: ${{ inputs.dry }}
+          INSTA: ${{ inputs.insta }}
           CHROME: /usr/bin/google-chrome
         run: |
-          if [[ "$DRY" =~ ^[0-9]+\ [1-6]$ ]]; then python3 run.py --dry $DRY; else python3 run.py; fi
+          if [[ "$INSTA" =~ ^[0-9]+\ [1-6]$ ]]; then python3 run.py --insta $INSTA; elif [[ "$DRY" =~ ^[0-9]+\ [1-6]$ ]]; then python3 run.py --dry $DRY; else python3 run.py; fi
       - if: ${{ inputs.dry != '' }}
         uses: actions/upload-artifact@v4
         with: {name: reel, path: "out/reel.mp4\nout/reel.say.json", retention-days: 5}
