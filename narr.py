@@ -29,7 +29,7 @@ if K=='versus':
         w=None if abs(r['a']-r['b'])<1e-9 else 0 if r['a']>r['b'] else 1
         if w is not None: sc[w]+=1
         x,y=F(r['a'],r['fmt']),F(r['b'],r['fmt']);n=[a,b][w] if w is not None else 'nobody'
-        slot(P[i]+.8,P[i]+L+.3,f"round {i+1}, {low(r['t'])}: {a} {x}, {b} {y}. The higher number wins the point: {n}. Score now {sc[0]} to {sc[1]}.",f"{low(r['t']).split(' or ')[0].capitalize()}. {n}, with {[x,y][w]}." if w is not None else f"{low(r['t']).capitalize()}. It's a tie.")
+        slot(P[i]+.8,P[i]+L+.3,f"round {i+1}, {low(r['t'])}: {a} {x}, {b} {y}. The bigger number wins this one: {n}.{' '+str(sc[0])+' to '+str(sc[1])+' overall.' if i in(len(rd)//2,) else ''}",f"{low(r['t']).split(' or ')[0].capitalize()}. {n}, with {[x,y][w]}." if w is not None else f"{low(r['t']).capitalize()}. It's a tie.")
     W=None if sc[0]==sc[1] else [a,b][sc[1]>sc[0]]
     slot(win,win+9,f"final result: {W or 'a draw'}, {max(sc)} to {min(sc)}. The big reveal.",f"{W} takes it, {max(sc)} to {min(sc)}!" if W else f"It's a draw. {sc[0]} all!")
     slot(win+9.3,TL['end']-.6,'ask one short question that makes people comment, about this exact result','Did you see that coming?')
@@ -53,11 +53,11 @@ else:
         slot(52,59.8,f'second place: {N[1]} with {V[1]}.',f'Second, {N[1]}, with {V[1]}.')
         slot(60.3,71.5,f'number one: {N[0]} with {V[0]}. {fx[0]}. Build up for a second, then the name.',f'And number one... {N[0]}! {V[0]}.')
         slot(72.3,79.2,'ask one short question that makes people comment, about this exact result','Did you expect that?')
-for s in S: s['max']=max(4,int(s['room']*2.75))
+for s in S: s['max']=max(4,int(s['room']*(2.25 if K=='versus' else 2.6)))
 nums=lambda s:set(re.sub(r'[,]','',x).rstrip('.') for x in re.findall(r'\d[\d,.]*',s))
 def script():
     if not speech.KEY: return None
-    p=f"""You are the voice of a fast comparison video: "{T['title']} {T['sub']}". You talk like a quick, funny friend who cannot believe these numbers, never like an advert or a news reader. Short spoken sentences, contractions, small reactions like "wait", "no way", "okay". Vary how each line starts. Round long numbers the way people say them only if the result is still true ("almost 60 million"), or keep them exact. Use only the facts given: no other numbers, no reasons or explanations that are not given.
+    p=f"""You are the voice of a fast comparison video: "{T['title']} {T['sub']}". You talk like a quick, funny friend who cannot believe these numbers, never like an advert or a news reader. Short spoken sentences, contractions, small reactions like "wait", "no way", "okay". Vary how each line starts. Round long numbers the way people say them only if the result is still true ("almost 60 million"), or keep them exact. Never say "round one", "round two" or read out the score each time: react to the number itself, compare the two in a funny or vivid way, and make each line a different shape. Tease the loser kindly. Never suggest cheating, rigging or crime, and never insult a person or a country. Use only the facts given: no other numbers, no reasons or explanations that are not given.
 
 Write one line for each moment. Never go over the word limit.
 """+'\n'.join(f"{i+1}. (at most {s['max']} words) {s['facts']}" for i,s in enumerate(S))+'\n\nAnswer only with JSON: {"lines": ["...", ...]} with exactly '+str(len(S))+' lines. Plain words only: no emojis, no hashtags, no stage directions.'
