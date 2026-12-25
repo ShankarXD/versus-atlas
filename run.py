@@ -31,6 +31,11 @@ def facebook(mp4,c):
         call('POST',f"https://rupload.facebook.com/video-upload/{CFG['graph_version']}/{s['video_id']}",headers=[f'Authorization: OAuth {TOK}','offset: 0',f'file_size: {size}','Content-Type: application/octet-stream'],file=mp4);return s['video_id']
     v=retry(up)                      # publishing is retried on the same upload, so a hiccup cannot double-post
     retry(lambda:call('POST',f'{API}/{PAGE}/video_reels',dict(upload_phase='finish',video_id=v,video_state='PUBLISHED',title=c['title'],description=c['text']+'\n\n'+c['tags'],is_ai_generated='true',access_token=TOK)));return v
+def cover(v,jpg):
+    r=subprocess.run(['curl','-sS','-m','120','-X','POST',f'{API}/{v}/thumbnails','--form-string','is_preferred=true','--form-string','access_token='+TOK,'-F',f'source=@{jpg};type=image/jpeg'],capture_output=True,text=True)
+    try: ok=bool(json.loads(r.stdout).get('success'))
+    except Exception: ok=False
+    print('cover',ok or clean(r.stdout[:300]),flush=True);return ok
 def ig_id(): return call('GET',f'{API}/{PAGE}?fields=instagram_business_account&access_token={urllib.parse.quote(TOK)}').get('instagram_business_account',{}).get('id')
 def instagram(mp4,c,ig,thumb):
     size=os.path.getsize(mp4)
@@ -61,7 +66,7 @@ def make(day,slot):
             t=T.topic(sp);json.dump(t,open('out/reel.json','w'),ensure_ascii=False);subprocess.run(['node','render.mjs','reel'],check=True,timeout=2400)
             d=float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0','out/reel.mp4'],capture_output=True,text=True).stdout)
             if not 29.5<=d<=40.5 or os.path.getsize('out/reel.mp4')<2e6: raise RuntimeError(f'bad video {d}s')
-            return sp,t,'out/reel.mp4',int(d*330)
+            return sp,t,'out/reel.mp4',200
         except Exception as e:
             print('topic skipped:',sp.get('_'),clean(repr(e))[:300],flush=True)
             if state['reserve']>=len(P['reserve']): raise
@@ -93,6 +98,10 @@ def post_next():
     for name,fn in(('facebook',lambda:facebook(mp4,c)),('instagram',lambda:instagram(mp4,c,ig,th) if ig else None)):
         try: rec[name]=fn();print(name,rec[name],flush=True)
         except Exception as e: err.append(f'{name}: {clean(e)}')
+    if rec.get('facebook') and os.path.exists('out/reel.jpg'):
+        for k in range(4):
+            time.sleep(20*k)
+            if cover(rec['facebook'],'out/reel.jpg'): rec['cover']=1;break
     if rec.get('facebook') or rec.get('instagram'): state['posted'][f'{d}-{i}']=rec
     if err: state['last_error']=err
     save(f"Day {d} clip {i}: {sp['_']}")
