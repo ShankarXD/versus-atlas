@@ -47,22 +47,52 @@ def ig_report():
         d=call('GET',f'{API}/debug_token?input_token={urllib.parse.quote(TOK)}&access_token={urllib.parse.quote(TOK)}',t=30).get('data',{})
         print('instagram permissions:',[g['scope']+(':chosen accounts '+str(len(g['target_ids'])) if 'target_ids' in g else ':all') for g in d.get('granular_scopes',[]) if 'instagram' in g['scope']] or 'none',flush=True)
     except Exception as e: print('permissions not readable',clean(e)[:200],flush=True)
+class Waiting(Exception):
+    """Instagram has the video but is not done with it; the next check publishes it"""
+def ig_status(m): return call('GET',f"{API}/{m}?fields=status_code,status&access_token={urllib.parse.quote(TOK)}",t=60)
+def ig_publish(ig,m): return retry(lambda:call('POST',f'{API}/{ig}/media_publish',dict(creation_id=m,access_token=TOK))['id'])
 def instagram(mp4,c,ig,thumb):
-    size=os.path.getsize(mp4)
+    """Instagram sometimes hangs on an upload. So a second and third copy are sent after a while, the first one ready is published, and the others are left to expire."""
+    size=os.path.getsize(mp4);M=[];last=''
     def up():
         m=call('POST',f'{API}/{ig}/media',dict(media_type='REELS',is_ai_generated='true',upload_type='resumable',caption=(c['text']+'\n\n'+' '.join(c['tags'].split()[:5]))[:2150],share_to_feed='true',thumb_offset=thumb,access_token=TOK))
-        call('POST',m.get('uri') or f"https://rupload.facebook.com/ig-api-upload/{CFG['graph_version']}/{m['id']}",headers=[f'Authorization: OAuth {TOK}','offset: 0',f'file_size: {size}','Content-Type: application/octet-stream'],file=mp4)
-        for _ in range(60):
-            s=call('GET',f"{API}/{m['id']}?fields=status_code,status&access_token={urllib.parse.quote(TOK)}")
-            if s.get('status_code')=='FINISHED': return m['id']
-            if s.get('status_code') in('ERROR','EXPIRED'): raise RuntimeError(clean(s))
-            time.sleep(8)
-        raise RuntimeError('Instagram is still processing')
-    m=retry(up);return retry(lambda:call('POST',f'{API}/{ig}/media_publish',dict(creation_id=m,access_token=TOK))['id'])
+        call('POST',m.get('uri') or f"https://rupload.facebook.com/ig-api-upload/{CFG['graph_version']}/{m['id']}",headers=[f'Authorization: OAuth {TOK}','offset: 0',f'file_size: {size}','Content-Type: application/octet-stream'],file=mp4);return m['id']
+    for n in range(3):
+        M.append(retry(up));print('  instagram copy',n+1,'sent',flush=True)
+        for _ in range(24):
+            time.sleep(10)
+            for m in list(M):
+                try: s=ig_status(m)
+                except Exception as e: last=clean(e);continue
+                last=f"{s.get('status_code')} {clean(s.get('status',''))[:160]}"
+                if s.get('status_code')=='FINISHED': return ig_publish(ig,m)
+                if s.get('status_code') in('ERROR','EXPIRED'): print('  instagram refused a copy:',last,flush=True);M.remove(m)
+            if not M: break
+    if not M: raise RuntimeError('Instagram refused the video: '+last)
+    print('  instagram still busy:',last,flush=True);raise Waiting(','.join(M))
+def ig_settle():
+    """publish what Instagram was still processing last time"""
+    now=datetime.datetime.now(TZ);done=0
+    for k,rec in list(state['posted'].items()):
+        w=rec.get('igwait')
+        if not w or rec.get('instagram'): continue
+        ig=ig_id();keep=[]
+        for m in w:
+            try: s=ig_status(m).get('status_code')
+            except Exception as e: print('instagram check',clean(e)[:200],flush=True);keep.append(m);continue
+            if s=='FINISHED':
+                try: rec['instagram']=ig_publish(ig,m);print('instagram, finished late:',k,rec['instagram'],flush=True)
+                except Exception as e: print('instagram publish',clean(e)[:200],flush=True);keep=[m]
+                break
+            if s=='IN_PROGRESS': keep.append(m)
+        if rec.get('instagram') or not keep or now-datetime.datetime.fromisoformat(rec.get('igat',rec.get('at',now.isoformat())))>datetime.timedelta(hours=22): rec.pop('igwait',None)
+        else: rec['igwait']=keep
+        done=1
+    if done: save('Instagram catch-up')
 def save(msg):
     json.dump(state,open(ST,'w'),indent=0)
     if not os.environ.get('GITHUB_ACTIONS'): return
-    for c in(['git','add',ST],['git','commit','-qm',msg]): subprocess.run(c,check=False)
+    for c in(['git','add',ST],['git','-c','user.name=versus-atlas-bot','-c','user.email=bot@users.noreply.github.com','commit','-qm',msg]): subprocess.run(c,check=False)
     for _ in range(4):
         if subprocess.run(['git','push','-q']).returncode==0: return
         subprocess.run(['git','pull','-q','--rebase'])
@@ -95,12 +125,18 @@ def main():
         if rec.get('instagram'): raise SystemExit('already on Instagram')
         ig=ig_id()
         if not ig: ig_report();raise SystemExit('Instagram is not reachable with this key yet')
-        sp,t,mp4,th=make(int(a[0]),int(a[1]));rec['instagram']=instagram(mp4,t['caption'],ig,th);print('instagram',rec['instagram'],flush=True);save(f'{k} on Instagram')
+        sp,t,mp4,th=make(int(a[0]),int(a[1]));
+        try: rec['instagram']=instagram(mp4,t['caption'],ig,th)
+        except Waiting as e: rec['igwait']=str(e).split(',');rec['igat']=datetime.datetime.now(TZ).isoformat();state.pop('last_error',None);save(f'{k} waiting for Instagram');return
+        rec.pop('igwait',None);state.pop('last_error',None);print('instagram',rec['instagram'],flush=True);save(f'{k} on Instagram')
         try: print('link',call('GET',f"{API}/{rec['instagram']}?fields=permalink&access_token={urllib.parse.quote(TOK)}")['permalink'],flush=True)
         except Exception as e: print(clean(e))
         return
     if '--check' in sys.argv:
         ig_report()
+        if PAGE and TOK:
+            try: ig_settle()
+            except Exception as e: print('instagram catch-up',clean(e)[:200],flush=True)
         n=len(due(datetime.datetime.now(TZ))) if state['start'] else 6;go=int(bool(PAGE and TOK and n));print('due',n,'ready',bool(PAGE and TOK));open(os.environ.get('GITHUB_OUTPUT','/dev/null'),'a').write(f'go={go}\n');return
     if not(PAGE and TOK): print('Waiting for FB_PAGE_ID and FB_PAGE_TOKEN secrets.');return
     now=datetime.datetime.now(TZ)
@@ -120,6 +156,7 @@ def post_next():
     sp,t,mp4,th=make(d,i);c=t['caption'];rec=dict(topic=sp['_'],at=now.isoformat(timespec='minutes'));err=[]
     for name,fn in(('facebook',lambda:facebook(mp4,c)),('instagram',lambda:instagram(mp4,c,ig,th) if ig else None)):
         try: rec[name]=fn();print(name,rec[name],flush=True)
+        except Waiting as e: rec['igwait']=str(e).split(',');rec['igat']=datetime.datetime.now(TZ).isoformat()
         except Exception as e: err.append(f'{name}: {clean(e)}')
     if rec.get('facebook') and os.path.exists('out/reel.jpg'):
         for k in range(4):
@@ -127,6 +164,7 @@ def post_next():
             if cover(rec['facebook'],'out/reel.jpg'): rec['cover']=1;break
     if rec.get('facebook') or rec.get('instagram'): state['posted'][f'{d}-{i}']=rec
     if err: state['last_error']=err
+    else: state.pop('last_error',None)
     save(f"Day {d} clip {i}: {sp['_']}")
     if err: raise SystemExit('\n'.join(err))
     return len(todo)>1
