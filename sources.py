@@ -7,8 +7,8 @@ def wiki(u,t):
     """Wikipedia's rules: say who you are, go slowly, and wait as long as it asks"""
     for k in range(6):
         time.sleep(max(0,PACE[0]-time.time()));PACE[0]=time.time()+.7
-        r=subprocess.run(['curl','-sSgL','--compressed','-m',str(t),'-A','VersusAtlas/1.0 (https://github.com/ShankarXD/versus-atlas; data videos)','-D','-','-o',C+'/_w',u],capture_output=True,text=True,errors='replace');code=[l.split()[1] for l in r.stdout.splitlines() if l.startswith('HTTP/')][-1:]
-        if code==['200']: return open(C+'/_w','rb').read()
+        r=subprocess.run(['curl','-sSgL','--compressed','-m',str(t),'-A','VersusAtlas/1.0 (https://github.com/ShankarXD/versus-atlas; data videos)','-D','-','-o',C+f'/_w{os.getpid()}',u],capture_output=True,text=True,errors='replace');code=[l.split()[1] for l in r.stdout.splitlines() if l.startswith('HTTP/')][-1:]
+        if code==['200']: return open(C+f'/_w{os.getpid()}','rb').read()
         if code==['404']: break
         w=[l.split(':')[1].strip() for l in r.stdout.splitlines() if l.lower().startswith('retry-after')];time.sleep(min(70,int(w[-1])+1 if w and w[-1].isdigit() else 10+10*k))
     raise RuntimeError(f'source down: {u[:90]} {code}')

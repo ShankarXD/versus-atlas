@@ -141,6 +141,8 @@ def card_due(now):
 def make_card(name):
     import topics as T
     P=json.load(open('plan.json'));sp=next(x for x in [y for d in P['days'] for y in d]+P['reserve'] if x['_']==name);pathlib.Path('out').mkdir(exist_ok=True)
+    at=next((x['at'] for x in state['posted'].values() if x.get('topic')==name and x.get('at')),None)
+    if at: T.TR.DAY=datetime.datetime.fromisoformat(at).astimezone(datetime.timezone.utc).date()
     t=T.topic(sp);json.dump(t,open('out/result.json','w'),ensure_ascii=False);subprocess.run(['node','render.mjs','result','card'],check=True,timeout=300)
     f='out/result.card.jpg';q=json.loads(subprocess.run(['ffprobe','-v','error','-show_entries','stream=width,height','-of','json',f],capture_output=True,text=True).stdout)['streams'][0]
     if (q['width'],q['height'])!=(1440,1800) or os.path.getsize(f)<120000: raise RuntimeError(f'bad card {q}')

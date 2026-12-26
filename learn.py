@@ -1,7 +1,7 @@
 """Which kinds of reels do people finish, share and watch? Read fresh from Facebook and Instagram each time and used only to choose the next topic.
 Nothing private is printed or stored: the numbers stay in memory."""
 import json,math,datetime,collections,random,urllib.parse
-KIND={'wb':'countries','ow':'countries','c2':'country battle','f2':'football','fr':'football','or':'olympics','oa':'olympics','a2':'animals','ar':'animals','p2':'money','pr':'money','ph':'money','bc':'money','wv':'fame battle','wr':'fame race','wt':'fame race','gc':'places','gw':'places'}
+KIND={'wb':'countries','ow':'countries','c2':'country battle','f2':'football','fr':'football','or':'olympics','oa':'olympics','a2':'animals','ar':'animals','p2':'money','pr':'money','ph':'money','bc':'money','wv':'fame battle','wr':'fame race','wt':'fame race','gc':'places','gw':'places','jb':'jobs','jv':'jobs','wl':'records','tp':'trending','iv':'money','bm':'countries'}
 def group(sp): return KIND.get(sp['k'],'other')+(' short' if sp.get('sh') else '')
 def scores(run,plan,now):
     q=urllib.parse.quote(run.TOK);by={x['_']:x for d in plan['days'] for x in d}|{x['_']:x for x in plan['reserve']};S=collections.defaultdict(list);bad=0

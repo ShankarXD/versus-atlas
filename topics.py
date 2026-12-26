@@ -1,6 +1,6 @@
 """365-day plan (what to compare) + builder (fetch live numbers, write title, facts, caption, hashtags)."""
 import json,math,random,re,sys,collections,datetime,itertools,os,hashlib
-import sources as S, fame as FA
+import sources as S, fame as FA, trend as TR
 # ---------- indicator books:  code | TITLE | format | emoji | cat | additive?
 WB=[l.split('|') for l in '''SP.POP.TOTL|MOST POPULATED COUNTRIES|n|1f465|population|1
 SP.DYN.LE00.IN|WHERE PEOPLE LIVE LONGEST|u YEARS|1f475|life|0
@@ -155,7 +155,7 @@ def F(v,f):
     if f[0]=='%': return f'{v:.1f}%'
     u=f[1:].strip() if f[0] in'un' else '';sp='' if u.startswith('/') else ' '
     for d,w in((1e12,'TRILLION'),(1e9,'BILLION'),(1e6,'MILLION')):
-        if a>=d: return f'{cur}{v/d:.2f} {w}'+(sp+u if u else '')
+        if a>=d: return f'{cur}{v/d:.2f} {w}'.replace('.00 ',' ')+(sp+u if u else '')
     t=f'{v:,.0f}' if a>=100 or (f[0]in'n$' and a>=10) else (f'{v:.1f}' if a>=10 else f'{v:.2f}'.rstrip('0').rstrip('.'))
     return cur+t+(sp+u if u else '')
 def series(raw,want=10,minpop=None,span=60):
@@ -229,8 +229,12 @@ def hook(t,sp):
             if abs(w)<=2: return 'CLOSER THAN YOU THINK','this one is much closer than people think, and the lead changes'
             return f"LOOKED UP {n/1e6:.0f} MILLION TIMES",f"together they were looked up {n/1e6:.0f} million times, but one is far ahead"
         if k=='f2': n=int(Q['GOALS']['a']+Q['GOALS']['b']);return f'{n} GOALS. ONE BOSS.',f'{n} goals between these two so far'
+        if k=='jv':
+            m=Q['AVERAGE PAY'];g=max(m['a'],m['b'])/min(m['a'],m['b']);e=max(m['a'],m['b'])-min(m['a'],m['b'])
+            return (f'${e:,.0f} APART EVERY YEAR',f'the pay gap between these two is {e:,.0f} dollars every single year') if g>=1.12 else ('ALMOST THE SAME PAY','these two earn almost the same, so which one would you pick')
         if gap[0]>=4: return f'{gap[0]:,.0f}× APART IN ONE ROUND',f"in one round they are {gap[0]:,.0f} times apart"
         return ('IT GOES TO THE LAST ROUND','it goes down to the very last round') if abs(w)<=1 else ('THE FIRST ROUND LIES','do not trust the first round')
+    if t.get('now'): return 'TRENDING THIS WEEK','this is what the whole world is looking up this week'
     it=sorted(t['items'],key=lambda d:-d['v'][-1]);top={x['n'] for x in it[:3]};G=[g for g in t.get('giants',[]) if g[0] not in top and g[1]>=5]
     if G:
         n,p=G[0] if G[0][0]=='USA' or r.random()<.5 else r.choice(G[:3]);return f'{n} IS ONLY #{p}',f'{n} only comes in at number {p}'
@@ -240,7 +244,7 @@ def hook(t,sp):
         f=max(t['items'],key=lambda d:d['v'][0])
         if f['n']!=it[0]['n']: return f"{f['n']} LOSES THE LEAD",f"{f['n']} starts in front and does not stay there"
     if len(it)>1 and it[1]['v'][-1] and v/it[1]['v'][-1]>=1.8: g=v/it[1]['v'][-1];return f'#1 IS {g:.1f}× AHEAD'.replace('.0×','×'),f'number one is {g:.1f} times ahead of number two'
-    return r.choice([('YOU WILL MISS #2','almost nobody guesses number two'),('#1 WINS BY A HAIR','the top spot is very close')][:1 if v/max(1e-9,it[1]['v'][-1])>1.08 else 2])
+    return r.choice([*r.sample([('YOU WILL MISS #2','almost nobody guesses number two'),('#3 WILL SURPRISE YOU','wait until you see number three'),('NOBODY GETS ALL THREE','nobody gets all of the top three right'),('GUESS #1 RIGHT NOW','guess number one before it lands')],4),('#1 WINS BY A HAIR','the top spot is very close')][:4 if v/max(1e-9,it[1]['v'][-1])>1.08 else 5])
 def by_country(d,row,reg,src,seed,want=10):
     C=S.countries();ok=REG[reg][1];pop=None
     code,title,fmt,emoji,cat,add=row;add=add=='1'
@@ -294,6 +298,7 @@ def build(sp):
         row=next(r for r in OW if r[0]==sp['i']);i=sp['i']
         d=S.owid(EN,i[2:]) if i[:2]=='E:' else S.owid(CO,i[2:]) if i[:2]=='C:' else S.owid(GR%i,None)
         return by_country(d,row,sp['r'],'Our World in Data',sd)
+    if k in TR.GO: return TR.GO[k](sp,sd,sys.modules[__name__])
     if k=='wv':
         g=FA.group(sp['g']);W={x[0]:x for x in g['who']};P=[W[sp['a']],W[sp['b']]];D=[FA.reads(x[1]) for x in P];e=FA.end();M=sorted(set(D[0])&set(D[1]));R=[]
         if len(M)<13 or e not in M or min(sum(d.values()) for d in D)<3e5: return None
@@ -492,7 +497,7 @@ def pools(rnd):
         for z in({}, {'x':'F'}): P['sp'].append((rnd.random(),dict(k='oa',p=q,**z)))
     for v in P.values(): v.sort(key=lambda x:x[0])
     return {k:[x[1] for x in v] for k,v in P.items()}
-VSK={'c2','f2','a2','p2','wv'};CTRY={'wb','ow','bc','or','fr'}
+VSK={'c2','f2','a2','p2','wv','jv'};CTRY={'wb','ow','bc','or','fr'}
 def plan(seed=2027,days=365,check=True):
     rnd=random.Random(seed);P=pools(rnd);good=collections.defaultdict(list);seen=set();bad=0
     need=dict(gc=45,wb=640,ow=300,mil=70,c2=190,f2=130,a2=230,ar=110,p2=180,pr=170,gw=14,sp=250);n=0
@@ -530,8 +535,8 @@ HOOK=['Did you guess #1? 👀','Pause at the podium… were you right?','The end
 HVS=['Call the winner before round 1 👀','Closer than you think 😳','It flips in the last rounds 🔥','Round by round, number by number 🥊','Your pick vs the data. Who wins?','Do not skip to the end 🤐','Most people pick the wrong side 🤯','Sound on for this one 🔊','One round changes everything ⚡','Pick a side now. No switching 😤']
 ASK=['Who did you think would win? Comment below 💬','Is your country on the list? Tell us where you are watching from 🌍','What should we race next? Best idea gets made 👇','What place did you expect your favourite to finish in?','Drop your top 3 guess in the comments ✍️','Which result surprised you most?','Agree with this ranking? Let us know 👇','What would you add to this list?']
 AVS=['Pick a side: {a} or {b}? 👇','{a} or {b}? Comment your pick 💬','Were you team {a} or team {b}?','Did {w} deserve it? Tell us below 👇']
-TAG=dict(population='#population #demographics',life='#life #health #worldfacts',money='#money #economy #wealth',trade='#trade #economy #business',industry='#industry #manufacturing',food='#food #farming #foodfacts',work='#work #jobs #economy',military='#military #defense #army',travel='#travel #tourism #travelfacts',tech='#technology #tech #innovation',nature='#nature #planet #environment',pollution='#pollution #climate #environment',energy='#energy #power #electricity',education='#education #school #students',society='#society #world',space='#space #satellite #science',animals='#animals #wildlife #animalfacts #nature',people='#networth #billionaire #rich #forbes',places='#geography #travel #amazingplaces',football='#football #soccer #worldcup #footballfacts',olympics='#olympics #sports #medals #athletes',battle='#versus #countrycomparison #geography',fame='#popculture #famous',sport='#sports #athletes')
-credit=lambda t:'Photos: '+', '.join(t['credits'])+', via Wikimedia Commons\n' if t.get('credits') else ''
+TAG=dict(population='#population #demographics',life='#life #health #worldfacts',money='#money #economy #wealth',trade='#trade #economy #business',industry='#industry #manufacturing',food='#food #farming #foodfacts',work='#work #jobs #economy',military='#military #defense #army',travel='#travel #tourism #travelfacts',tech='#technology #tech #innovation',nature='#nature #planet #environment',pollution='#pollution #climate #environment',energy='#energy #power #electricity',education='#education #school #students',society='#society #world',space='#space #satellite #science',animals='#animals #wildlife #animalfacts #nature',people='#networth #billionaire #rich #forbes',places='#geography #travel #amazingplaces',football='#football #soccer #worldcup #footballfacts',olympics='#olympics #sports #medals #athletes',battle='#versus #countrycomparison #geography',fame='#popculture #famous',sport='#sports #athletes',jobs='#jobs #salary #career #money',film='#movies #cinema #boxoffice',game='#gaming #videogames #gamer',social='#socialmedia #youtube #viral',music='#music #spotify #songs')
+credit=lambda t:(t['note']+'\n' if t.get('note') else '')+('Photos: '+', '.join(t['credits'])+', via Wikimedia Commons\n' if t.get('credits') else '')
 def label(s):
     s=s.capitalize().replace('gdp','GDP').replace('Gdp','GDP').replace('co2','CO2')
     for w in('Wikipedia','World Cup','November','December','January','February','March','April','May','June','July','August','September','October'): s=re.sub(rf'\b{w}\b',w,s,flags=re.I)
