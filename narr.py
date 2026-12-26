@@ -28,12 +28,12 @@ if 'WIKIPEDIA' in T['sub']: sub=sub.replace('wikipedia','Wikipedia')
 def slot(at,end,facts,fb): S.append(dict(at=round(at*B,2),room=round((end-at)*B,2),facts=facts,fb=fb))
 if K=='versus':
     a,b=[name(x['n']) for x in T['vs']];rd=T['rounds'];P=TL['passes'];L=P[1]-P[0] if len(P)>1 else 10;win=TL['big'][-1];sc=[0,0]
-    slot(.3,P[0]+.6,f'{a} against {b}, {len(rd)} rounds.{" It is about which one more people look up on Wikipedia." if "WIKIPEDIA" in T["sub"] else ""} Open with this true surprise: {HK}. Then make people pick a side. Do not say who wins.',f'{a} or {b}? {up(HK)}.')
+    slot(.3,P[0]+2.6,f'{a} against {b}, {len(rd)} rounds.{" It is about which one more people look up on Wikipedia." if "WIKIPEDIA" in T["sub"] else ""} Open with this true surprise: {HK}. Say both names, it is a fight. Do not say who wins.',f'{a} or {b}? {up(HK)}.')
     for i,r in enumerate(rd):
         w=None if abs(r['a']-r['b'])<1e-9 else 0 if r['a']>r['b'] else 1
         if w is not None: sc[w]+=1
         x,y=F(r['a'],r['fmt']),F(r['b'],r['fmt']);n=[a,b][w] if w is not None else 'nobody'
-        slot(P[i]+.8,P[i]+L+.3,f"round {i+1}, {low(r['t'])}: {a} {x}, {b} {y}. The bigger number wins this one: {n}.{' '+str(sc[0])+' to '+str(sc[1])+' overall.' if i in(len(rd)//2,) else ''}",f"{low(r['t']).split(' or ')[0].capitalize()}. {n}, with {[x,y][w]}." if w is not None else f"{low(r['t']).capitalize()}. It's a tie.")
+        slot(P[i]+(2.8 if i==0 else .8),P[i]+L+.3,f"round {i+1}, {low(r['t'])}: {a} {x}, {b} {y}. The bigger number wins this one: {n}.{' '+str(sc[0])+' to '+str(sc[1])+' overall.' if i in(len(rd)//2,) else ''}",f"{low(r['t']).split(' or ')[0].capitalize()}. {n}, with {[x,y][w]}." if w is not None else f"{low(r['t']).capitalize()}. It's a tie.")
     W=None if sc[0]==sc[1] else [a,b][sc[1]>sc[0]]
     slot(win,win+9,f"final result: {W or 'a draw'}, {max(sc)} to {min(sc)}. The big reveal.",f"{W} takes it, {max(sc)} to {min(sc)}!" if W else f"It's a draw. {sc[0]} all!")
     slot(win+9.3,TL['end']-.6,'ask one short question that makes people comment, about this exact result','Did you see that coming?')
