@@ -455,7 +455,7 @@ def plan(seed=2027,days=365,check=True):
 # ---------- words
 HOOK=['Did you guess #1? 👀','Pause at the podium… were you right?','The ending surprised us 😳','Wait for the final 10 seconds 🔥','Nobody expects who takes 3rd place 👇','Watch how fast the lead changes 🏁','Guess the winner before it drops ⬇️','One of these will shock you 🤯','Your guess vs the data. Who wins?','Blink and you miss the overtake ⚡','Only a few people get the whole top 3 right 🏆','Sound on for this one 🔊']
 HVS=['Call the winner before round 1 👀','Closer than you think 😳','It flips in the last rounds 🔥','Round by round, number by number 🥊','Your pick vs the data. Who wins?','Do not skip to the end 🤐','Most people pick the wrong side 🤯','Sound on for this one 🔊','One round changes everything ⚡','Pick a side now. No switching 😤']
-ASK=['Who did you think would win? Comment below 💬','Is your country on the list? Tell us where you are watching from 🌍','What should we race next? Best idea gets made 👇','Tag a friend who would get this wrong 😅','Drop your top 3 guess in the comments ✍️','Which result surprised you most?','Agree with this ranking? Let us know 👇','Share this with someone who loves random facts 🤓']
+ASK=['Who did you think would win? Comment below 💬','Is your country on the list? Tell us where you are watching from 🌍','What should we race next? Best idea gets made 👇','What place did you expect your favourite to finish in?','Drop your top 3 guess in the comments ✍️','Which result surprised you most?','Agree with this ranking? Let us know 👇','What would you add to this list?']
 AVS=['Pick a side: {a} or {b}? 👇','{a} or {b}? Comment your pick 💬','Were you team {a} or team {b}?','Did {w} deserve it? Tell us below 👇']
 TAG=dict(population='#population #demographics',life='#life #health #worldfacts',money='#money #economy #wealth',trade='#trade #economy #business',industry='#industry #manufacturing',food='#food #farming #foodfacts',work='#work #jobs #economy',military='#military #defense #army',travel='#travel #tourism #travelfacts',tech='#technology #tech #innovation',nature='#nature #planet #environment',pollution='#pollution #climate #environment',energy='#energy #power #electricity',education='#education #school #students',society='#society #world',space='#space #satellite #science',animals='#animals #wildlife #animalfacts #nature',people='#networth #billionaire #rich #forbes',places='#geography #travel #amazingplaces',football='#football #soccer #worldcup #footballfacts',olympics='#olympics #sports #medals #athletes',battle='#versus #countrycomparison #geography')
 def words(t,sp):
@@ -468,6 +468,37 @@ def words(t,sp):
     tags+=TAG.get(t['cat'],'').split()+r.sample(['#facts','#comparison','#data','#viral','#reels','#learnontiktok'[:0] or '#learn','#world','#trending'],3)
     tags=list(dict.fromkeys(x for x in tags if len(x)>2))[:11]
     return dict(text=f"{l1}\n\n{r.choice(HVS if vs else HOOK)}\n{l2}\n\n{ask}\n\n📌 Source: {t['source']}\nFollow Versus Atlas for 6 new battles every day.",tags=' '.join(tags[:6]),title=tt[:90])
+def proper(s):
+    s=' '.join(w if w in('USA','UAE','UK','USSR','GDP','CO2','CO₂','DR') else w.lower() if w in('OF','THE','AND','IN','ON','AT','PER','FROM','VS') and i else w.capitalize() if not re.search(r"[-/.]",w) else w.title() for i,w in enumerate(s.split()));return s.replace('Co₂','CO2')
+def value(v):
+    v=re.sub(r'\bKG\b','kg',re.sub(r'\bTWH\b','TWh',re.sub(r'\bMT\b','Mt',re.sub(r'\bKM\b','km',v))));return re.sub(r'\b(TRILLION|BILLION|MILLION|MEDALS|YEARS|DAYS|PEOPLE|HOURS|KIDS|BABIES)\b',lambda m:m[0].lower(),v)
+def card(t,rows,sp):
+    """the description under a result card, written from the figures on it"""
+    r=random.Random(sp['s']*104729);sub=t['sub'].lower().replace('g20','G20')
+    for w in('africa','asia','europe','latin america','america','oceania','world cup','olympics','middle east','china','usa','uk','india','south africa'): sub=re.sub(rf'\b{w}\b',w.title() if w not in('usa','uk') else w.upper(),sub)
+    if 'vs' in t:
+        a,b=[proper(x['n']) for x in t['vs']];sa=sum(x['a']>x['b'] for x in t['rounds']);sb=sum(x['b']>x['a'] for x in t['rounds']);n=len(rows)
+        head=f"{a} {sa} – {sb} {b}. Final score of the {sub}." if sa!=sb else f"{a} {sa} – {sb} {b}. It ends in a draw."
+        gap=max(((max(x['a'],x['b'])/min(x['a'],x['b']),x) for x in t['rounds'] if min(x['a'],x['b'])>0),key=lambda z:z[0],default=None);desc=''
+        if gap and gap[0]>=1.5: x=gap[1];k=gap[0];desc=f"The widest gap was in {x['t'].lower().replace('gdp','GDP')}: {a if x['a']>x['b'] else b} is {k:.0f} times ahead." if k>=10 else f"The widest gap was in {x['t'].lower().replace('gdp','GDP')}, with {a if x['a']>x['b'] else b} {k:.1f} times ahead."
+        table='\n'.join(f"{q[0].capitalize().replace('gdp','GDP').replace('Gdp','GDP').replace('co2','CO2')}: {value(q[1])} vs {value(q[2])}" for q in rows);ask=r.choice([f'Was {a} or {b} your pick?','Which round surprised you?','Is that a fair result?','Who should the winner face next?' if sa!=sb else 'Who deserved to win it?'])
+        tags=['#'+re.sub(r'\W','',a),'#'+re.sub(r'\W','',b),'#versus']
+    else:
+        it=sorted(t['items'],key=lambda d:-d['v'][-1])[:10];N=[proper(q[0]) for q in rows];y=t.get('times');yr=lambda v:v//12 if t.get('months') else v;a,b=it[0]['v'][-1],it[1]['v'][-1];title=proper(t['title'])
+        head=f"{title}{',' if sub=='animal ranking' else ''} {sub}{f', {yr(y[0])}–{yr(y[-1])}' if y and t['cat'] in('olympics','football') else f', {yr(y[-1])}' if y else ''}: the full result.";d=[]
+        if b>0: d.append(f"{N[0]} finishes first with {value(rows[0][1])}, "+(f"{a/b:.0f} times the figure of {N[1]} in second." if a/b>=10 else f"{a/b:.1f} times the figure of {N[1]} in second." if a/b>=1.5 else f"{(a/b-1)*100:.0f}% ahead of {N[1]}." if a/b>=1.01 else f"with {N[1]} almost level."))
+        if t.get('additive'):
+            s=sum(x['v'][-1] for x in it)
+            if a/s>=.3: d.append(f"That is {a/s*100:.0f}% of this top 10 combined.")
+        if y and str(t.get('fmt','n'))[0]!='%':
+            g=[(x['v'][-1]/x['v'][0],proper(x['n'])) for x in it if x['v'][0]>0]
+            if len(g)>=7:
+                g.sort();k,w=g[-1]
+                if k>=1.2: d.append(f"The fastest climb since {yr(y[0])} belongs to {w}, now at {k:.0f} times its old figure." if k>=3 else f"The fastest climb since {yr(y[0])} belongs to {w}, up {(k-1)*100:.0f}%.")
+                if g[0][0]<.95: d.append(f"{g[0][1]} went the other way, down {(1-g[0][0])*100:.0f}%.")
+        desc=' '.join(d);table='\n'.join(f"{i}. {n}: {value(q[1])}" for i,(n,q) in enumerate(zip(N,rows),1));ask=r.choice(['Which place surprised you most?','Who is missing from this list?','Did you expect that number one?','What should we rank next?','Is your country on it?' if it[0].get('cc') and not it[0].get('person') else 'Who did you expect higher up?']);tags=['#top10','#ranking','#'+re.sub(r'\W','',N[0])]
+    tags=list(dict.fromkeys(tags+TAG.get(t['cat'],'').split()+['#facts']))[:5]
+    return dict(text='\n\n'.join(x for x in(head,desc,table,ask,f"Source: {t['source'].replace('_',' ')}\nThe animated version is in our reels.") if x),tags=' '.join(tags))
 def topic(sp):
     t=build(sp)
     if not t: raise ValueError('not enough live data')

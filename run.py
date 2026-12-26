@@ -119,9 +119,88 @@ def due(now):
         hh,mm=map(int,h.split(':'));at=now.replace(hour=hh,minute=mm,second=0,microsecond=0)
         if at-datetime.timedelta(minutes=CFG['lead_minutes'])<=now and f'{d}-{i}' not in state['posted']: o.append((d,i))
     return o
+# ---- result cards: a picture with the final table, some time after the reel
+def card_due(now):
+    """the newest card slot that is due. Older ones are let go, never posted in a burst"""
+    d=(now.date()-datetime.date.fromisoformat(state['start'])).days+1;o=None
+    for i,h in enumerate(CFG.get('cards',[]),1):
+        hh,mm=map(int,h.split(':'));at=now.replace(hour=hh,minute=mm,second=0,microsecond=0)
+        if at-datetime.timedelta(minutes=5)<=now<=at+datetime.timedelta(hours=2,minutes=30): o=(d,i)
+    if not o or f'{o[0]}-{o[1]}' in state.get('cards',{}): return None
+    used={x.get('topic') for x in state.get('cards',{}).values()}
+    for k,rec in reversed(list(state['posted'].items())):
+        if rec.get('topic') and rec.get('at') and rec['topic'] not in used and rec.get('facebook'):
+            age=now-datetime.datetime.fromisoformat(rec['at'])
+            if datetime.timedelta(minutes=55)<=age<=datetime.timedelta(days=2): return o+(rec['topic'],)
+    return None
+def make_card(name):
+    import topics as T
+    P=json.load(open('plan.json'));sp=next(x for x in [y for d in P['days'] for y in d]+P['reserve'] if x['_']==name);pathlib.Path('out').mkdir(exist_ok=True)
+    t=T.topic(sp);json.dump(t,open('out/result.json','w'),ensure_ascii=False);subprocess.run(['node','render.mjs','result','card'],check=True,timeout=300)
+    f='out/result.card.jpg';q=json.loads(subprocess.run(['ffprobe','-v','error','-show_entries','stream=width,height','-of','json',f],capture_output=True,text=True).stdout)['streams'][0]
+    if (q['width'],q['height'])!=(1440,1800) or os.path.getsize(f)<120000: raise RuntimeError(f'bad card {q}')
+    return f,T.card(t,json.load(open('out/result.rows.json')),sp)
+def fb_photo(jpg,c):
+    def up():
+        r=subprocess.run(['curl','-sS','-m','180','-X','POST',f'{API}/{PAGE}/photos','--form-string','published=false','--form-string','access_token='+TOK,'-F',f'source=@{jpg};type=image/jpeg'],capture_output=True,text=True)
+        try: return json.loads(r.stdout)['id']
+        except Exception: raise RuntimeError(clean(f'photo upload {r.returncode} {r.stdout[:300]} {r.stderr[:200]}'))
+    p=retry(up);d={'message':c['text']+'\n\n'+c['tags'],'attached_media[0]':json.dumps(dict(media_fbid=p)),'access_token':TOK}
+    for n in range(3):
+        try: return call('POST',f'{API}/{PAGE}/feed',d)['id'],p
+        except Exception as e: # a clear refusal is safe to repeat; a lost reply is not, it may have gone out
+            print('  publish',clean(e),flush=True)
+            if 'bad reply' in str(e): return 'reply lost',p
+            if n==2: raise
+            time.sleep(20*(n+1))
+def public(jpg):
+    """Instagram only takes a picture from a web address: put it alone on the media branch"""
+    g=lambda *a,i=None:subprocess.run(['git',*a],input=i,capture_output=True,text=True,check=True).stdout.strip()
+    b=g('hash-object','-w',jpg);t=g('mktree',i=f'100644 blob {b}\tcard.jpg\n');k=g('-c','user.name=versus-atlas-bot','-c','user.email=bot@users.noreply.github.com','commit-tree',t,'-m','card for Instagram');g('push','-q','-f','origin',f'{k}:refs/heads/media');return f"https://raw.githubusercontent.com/{os.environ['GITHUB_REPOSITORY']}/{k}/card.jpg"
+def ig_photo(jpg,c,ig,fb):
+    urls=[]
+    try: urls.append(public(jpg))
+    except Exception as e: print('  media branch',clean(e)[:200],flush=True)
+    try: urls.append(call('GET',f'{API}/{fb}?fields=images&access_token={urllib.parse.quote(TOK)}')['images'][0]['source'])
+    except Exception as e: print('  facebook copy',clean(e)[:200],flush=True)
+    last='no address'
+    for u in urls:
+        try:
+            m=call('POST',f'{API}/{ig}/media',dict(image_url=u,caption=(c['text']+'\n\n'+c['tags'])[:2150],access_token=TOK))['id']
+            for _ in range(30):
+                time.sleep(4);s=ig_status(m)
+                if s.get('status_code')=='FINISHED': return ig_publish(ig,m)
+                if s.get('status_code') in('ERROR','EXPIRED'): raise RuntimeError(clean(s))
+            raise RuntimeError('still processing')
+        except Exception as e: last=clean(e);print('  instagram picture',last[:300],flush=True)
+    raise RuntimeError(last)
+def post_card(w=None):
+    now=datetime.datetime.now(TZ);w=w or card_due(now)
+    if not w: return
+    d,i,name=w;K=state.setdefault('cards',{});key=f'{d}-{i}';rec=dict(topic=name,at=now.isoformat(timespec='minutes'))
+    try: f,c=make_card(name)
+    except Exception as e: # data source down: leave this slot out rather than block the reels
+        print('card skipped:',name,clean(repr(e))[:300],flush=True);K[key]=dict(topic=name,skipped=1);save(f'Card {key} skipped');return
+    try: rec['facebook'],ph=fb_photo(f,c);print('card on facebook',rec['facebook'],flush=True)
+    except Exception as e: print('card facebook',clean(e)[:300],flush=True);K[key]=dict(topic=name,skipped=1,error=clean(e)[:200]);save(f'Card {key} not posted');return
+    K[key]=rec;save(f'Card {key}: {name}')   # remembered before Instagram, so nothing is posted twice
+    try:
+        ig=retry(ig_id)
+        if ig: rec['instagram']=ig_photo(f,c,ig,ph);print('card on instagram',rec['instagram'],flush=True)
+    except Exception as e: rec['error']='instagram: '+clean(e)[:200];print(rec['error'],flush=True)
+    for n,q in(('facebook','permalink_url'),('instagram','permalink')):
+        try: print('link',call('GET',f"{API}/{rec[n]}?fields={q}&access_token={urllib.parse.quote(TOK)}")[q],flush=True)
+        except Exception: pass
+    save(f'Card {key} done')
 def main():
     if '--dry' in sys.argv:
         a=sys.argv[sys.argv.index('--dry')+1:];sp,t,f,_=make(int(a[0]),int(a[1]));print(sp['_'],'|',sp['t'],'\n---\n'+t['caption']['text']+'\n\n'+t['caption']['tags']);return
+    if '--card' in sys.argv: # test only
+        a=sys.argv[sys.argv.index('--card')+1:];f,c=make_card(state['posted'][f'{int(a[0])}-{int(a[1])}']['topic']);print(c['text']+'\n\n'+c['tags']);return
+    if '--cardnow' in sys.argv: # the card of an earlier reel, straight away
+        a=sys.argv[sys.argv.index('--cardnow')+1:];name=state['posted'][f'{int(a[0])}-{int(a[1])}']['topic']
+        if name in {x.get('topic') for x in state.get('cards',{}).values()}: raise SystemExit('already posted')
+        post_card((f'extra-{int(a[0])}',int(a[1]),name));return
     if '--insta' in sys.argv: # an earlier reel, Instagram only
         a=sys.argv[sys.argv.index('--insta')+1:];k=f'{int(a[0])}-{int(a[1])}';rec=state['posted'].setdefault(k,{})
         if rec.get('instagram'): raise SystemExit('already on Instagram')
@@ -139,13 +218,14 @@ def main():
         if PAGE and TOK:
             try: ig_settle()
             except Exception as e: print('instagram catch-up',clean(e)[:200],flush=True)
-        n=len(due(datetime.datetime.now(TZ))) if state['start'] else 6;go=int(bool(PAGE and TOK and n));print('due',n,'ready',bool(PAGE and TOK));open(os.environ.get('GITHUB_OUTPUT','/dev/null'),'a').write(f'go={go}\n');return
+        n=len(due(datetime.datetime.now(TZ))) if state['start'] else 6;n+=bool(state['start'] and card_due(datetime.datetime.now(TZ)));go=int(bool(PAGE and TOK and n));print('due',n,'ready',bool(PAGE and TOK));open(os.environ.get('GITHUB_OUTPUT','/dev/null'),'a').write(f'go={go}\n');return
     if not(PAGE and TOK): print('Waiting for FB_PAGE_ID and FB_PAGE_TOKEN secrets.');return
     now=datetime.datetime.now(TZ)
     if not state['start']: state['start']=str(now.date())
     for n in range(2):                       # catch up two at most per run
         if n: time.sleep(600)
-        if not post_next(): return
+        if not post_next(): break
+    post_card()
 def post_next():
     now=datetime.datetime.now(TZ)
     todo=due(now)

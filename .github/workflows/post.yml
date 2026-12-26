@@ -11,6 +11,9 @@ on:
       insta:
         description: 'Put an earlier reel on Instagram: "day clip", e.g. 3 1'
         default: ''
+      card:
+        description: 'Post the result card of an earlier reel now: "day clip", e.g. 3 6'
+        default: ''
 permissions: {contents: write}
 concurrency: {group: "post${{ inputs.dry && '-test' || '' }}", cancel-in-progress: false}
 jobs:
@@ -24,7 +27,7 @@ jobs:
         env: {FB_PAGE_ID: '${{ secrets.FB_PAGE_ID }}', FB_PAGE_TOKEN: '${{ secrets.FB_PAGE_TOKEN }}'}
         run: |
           python3 run.py --check
-          if [ -n "${{ (inputs.dry || inputs.insta) && 'x' || '' }}" ]; then echo go=1 >> "$GITHUB_OUTPUT"; fi
+          if [ -n "${{ (inputs.dry || inputs.insta || inputs.card) && 'x' || '' }}" ]; then echo go=1 >> "$GITHUB_OUTPUT"; fi
       - if: steps.check.outputs.go == '1'
         uses: actions/setup-node@v4
         with: {node-version: 22, cache: npm}
@@ -48,9 +51,10 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           DRY: ${{ inputs.dry }}
           INSTA: ${{ inputs.insta }}
+          CARD: ${{ inputs.card }}
           CHROME: /usr/bin/google-chrome
         run: |
-          if [[ "$INSTA" =~ ^[0-9]+\ [1-6]$ ]]; then python3 run.py --insta $INSTA; elif [[ "$DRY" =~ ^[0-9]+\ [1-6]$ ]]; then python3 run.py --dry $DRY; else python3 run.py; fi
+          if [[ "$INSTA" =~ ^[0-9]+\ [1-6]$ ]]; then python3 run.py --insta $INSTA; elif [[ "$CARD" =~ ^[0-9]+\ [1-6]$ ]]; then python3 run.py --cardnow $CARD; elif [[ "$DRY" =~ ^card\ [0-9]+\ [1-6]$ ]]; then python3 run.py --card ${DRY#card }; elif [[ "$DRY" =~ ^[0-9]+\ [1-6]$ ]]; then python3 run.py --dry $DRY; else python3 run.py; fi
       - if: ${{ inputs.dry != '' }}
         uses: actions/upload-artifact@v4
-        with: {name: reel, path: "out/reel.mp4\nout/reel.say.json", retention-days: 5}
+        with: {name: reel, path: "out/reel.mp4\nout/reel.say.json\nout/result.card.jpg", retention-days: 5}
