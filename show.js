@@ -1,13 +1,13 @@
 // ranking reels: race | columns | bubbles | pie, all ending on the same 3-2-1 podium
 import {T,RoundedBoxGeometry,W,H,FPS,topic,BPM,B,x,R,cl,ss,eo,mix,back,ACC,DK,cv,tex,bgc,G,S,C,std,avatar,long,tick,text,pop,plate,badge,header,mark,pj,flash,uT,banner,world,confetti,CTA,done} from './lib.js';
 const it=topic.items,N=Math.min(10,it.length),NY=it[0].v.length-1,ST=topic.template;
-const R0=4,R1=40,RE=R1-2.2,PL=[[44,52],[52,60],[64,72]],FIN=72,END=80;
+const Q=topic.short,R0=Q?3:4,R1=Q?21:40,RE=R1-2.2,[A3,A2,G1,A1]=Q?[23.5,29,34.5,37]:[44,52,60,64],FIN=Q?44:72,END=Q?51:80,PL=[[A3,A2],[A2,G1],[A1,FIN]];
 const yf=bt=>1-(1-cl((bt-R0)/(RE-R0)))**1.5,yi=bt=>yf(bt)*NY,val=(d,q)=>{const i=Math.min(NY-1,Math.floor(q));return mix(d.v[i],d.v[i+1],q-i)};
 const rankAt=q=>{const a=it.map((d,i)=>[val(d,q),i]).sort((p,q)=>q[0]-p[0]||p[1]-q[1]),r=[];a.forEach((e,k)=>r[e[1]]=k);return r};
 const smoothRank=bt=>{const r=it.map(()=>0),K=14;for(let k=0;k<K;k++)rankAt(yi(Math.max(R0,bt-k*.045))).forEach((v,i)=>r[i]+=v/K);return r};
 const st=NY>0&&topic.times?0:.06,passes=[];let pr=rankAt(st*NY),lead=null;for(let f=R0+.6;f<R1;f+=.05){const r=rankAt(yi(f));r.forEach((v,i)=>{if(v<pr[i]&&v<9&&passes.at(-1)!==+f.toFixed(1))passes.push(+f.toFixed(1));if(v==0&&pr[i]>0&&f>R0+3)lead=[f,it[i]]});pr=r}
-const order=rankAt(NY),win=[2,1,0].map(k=>it[order.indexOf(k)]);
-window.TL={bpm:BPM,passes:passes.filter((p,i)=>!i||p-passes[i-1]>.4),hits:[44,52],big:[...(lead?[lead[0]]:[]),64],rolls:[[36,40],[60,64]],end:END,frames:Math.round(END*B*FPS),seed:topic.seed};
+const order=rankAt(NY),win=[2,1,0].map(k=>it[order.indexOf(k)]),REST=[3,4,5,6,7,8,9].map(k=>it[order.indexOf(k)]).filter(Boolean);
+window.TL={bpm:BPM,passes:passes.filter((p,i)=>!i||p-passes[i-1]>.4),hits:[A3,A2],big:[...(lead?[lead[0]]:[]),A1],rolls:[[R1-(Q?2:4),R1],[G1,A1]],m:{r1:R1,p3:A3,p2:A2,g1:G1,p1:A1,fin:FIN},end:END,frames:Math.round(END*B*FPS),seed:topic.seed};
 const wl=await world(it),globe=wl.g,conf=confetti();for(const d of it)d.ft=await avatar(d);
 const race=new T.Group();S.add(race);const plateG=new T.PlaneGeometry(1.2,.9);
 const X0=-5,L=8.55,GAP=Math.min(1.3,11.2/N),rowY=r=>5.0-r*GAP,CB=-3.7;
@@ -25,7 +25,7 @@ if(ST=='bubbles'){const P=it.map((d,i)=>[Math.cos(i*2.4)*(1+i*.4),-1.3+Math.sin(
 const label=q=>{if(!topic.times)return null;const t=mix(topic.times[0],topic.times.at(-1),q/NY)+1e-6;return String(topic.months?Math.floor(t/12):Math.floor(t))};
 window.draw=f=>{const t=f/FPS,bt=t/B,q=yi(bt),Fz=yf(bt);uT.value=t;const isPod=bt>=R1;let sh=0;PL.forEach(([a],k)=>{const e=bt-a;if(e>=0&&e<1.2)sh=Math.max(sh,(1-e/1.2)**2*(k==2?.4:.2))});if(lead){const e=bt-lead[0]-.4;if(e>=0&&e<1)sh=Math.max(sh,(1-e)**2*.18)}
  let cx=0,cy=0,cz=35.8,px=1.6*Math.sin(t*.5)+(ST=='race'?2:.4),py=ST=='race'||ST=='columns'?2.4:.8;
- if(isPod){px=1.5*Math.sin(t*.6);py=1;const key=[[40,0,-.6,38],[44,1.1,-1.6,30],[52,-1.1,-.6,30],[60,0,0,35],[64,0,.45,30.5],[72,0,0,35.8]];let k=0;key.forEach((e,i)=>{if(bt>=e[0])k=i});const a=key[Math.max(0,k-1)],z=key[k],m=ss((bt-z[0])/1.4);cx=mix(a[1],z[1],m);cy=mix(a[2],z[2],m);cz=mix(a[3],z[3],m)}
+ if(isPod){px=1.5*Math.sin(t*.6);py=1;const key=[[R1,0,-.6,38],[A3,1.1,-1.6,30],[A2,-1.1,-.6,30],[G1,0,0,35],[A1,0,.45,30.5],[FIN,0,0,35.8]];let k=0;key.forEach((e,i)=>{if(bt>=e[0])k=i});const a=key[Math.max(0,k-1)],z=key[k],m=ss((bt-z[0])/1.4);cx=mix(a[1],z[1],m);cy=mix(a[2],z[2],m);cz=mix(a[3],z[3],m)}
  C.position.set(cx+px+Math.sin(f*2.3)*sh,cy+py+Math.cos(f*2.9)*sh,cz);C.lookAt(cx+Math.sin(f*2.3)*sh,cy,0);C.updateMatrixWorld();
  const out=ss((bt-R1)/1.3),ox=-out*16;race.visible=out<1;const RK=smoothRank(bt),RP=smoothRank(bt-.2),mx=Math.max(...it.map(d=>val(d,q))),mv=mx/mix(.6,1,Fz),lab=[],wave=eo((bt-.4)/3.2);
  if(race.visible){if(ST=='pie'){let tot=0;const w=it.map((d,i)=>val(d,q)*cl((N+.1-RK[i])*1.6)*eo((bt-.2-i*.05)/2.4));w.forEach(v=>tot+=v);tot=tot||1;race.position.set(ox,1.55,0);race.rotation.set(-.92,0,0);const spin=.5+t*.16;
@@ -39,7 +39,7 @@ window.draw=f=>{const t=f/FPS,bt=t/B,q=yi(bt),Fz=yf(bt);uT.value=t;const isPod=b
  {const m=isPod?ss((bt-R1)/2):0;globe.position.set(mix(spot[0],0,m),mix(spot[1],.4,m),mix(spot[2],-7,m));globe.scale.setScalar(Math.max(.01,mix(spot[3],wl.ok?5.6:3.6,m)));globe.visible=globe.scale.x>.05;wl.size(mix(6,10,m));
   if(!wl.ok){globe.rotation.set(0,Math.sin(t*1.1)*.5,Math.sin(t*.8)*.08);if(m)globe.position.y=mix(spot[1],1.4,m);wl.p.material.opacity=isPod?.4:1}
   else{const sts=[[R1,-1],...PL.map((p,k)=>[p[0]-(k==2?0:.6),it.indexOf(win[k])])];let k=0;sts.forEach((e,i)=>{if(bt>=e[0])k=i});const rt=(k,b)=>{const g=sts[k][1]>=0&&wl.geo(sts[k][1]);return g?[g[1]*.0165,-g[0]*.0174533+(k==3?.44:0)]:rot0(b)};const a=k?rt(k-1,sts[k][0]):rot0(bt),z=rt(k,bt);let dy=(z[1]-a[1])%6.283185;if(dy>3.1416)dy-=6.283185;if(dy<-3.1416)dy+=6.283185;const e=k?ss((bt-sts[k][0])/1.8):1;globe.rotation.set(mix(a[0],z[0],e),a[1]+dy*e+(k?Math.sin(t)*.06:0),0);wl.hi(sts[k][1],.5+.5*Math.sin(bt*Math.PI*2))}}
- pod.visible=isPod;cols.forEach((g,k)=>{const e=(bt-PL[k][0]+.35)/1.1;g.visible=e>0;g.position.y=BY-(PH[k]+4)*(1-back(e))});conf((bt-64)*B);
+ pod.visible=isPod;cols.forEach((g,k)=>{const e=(bt-PL[k][0]+.35)/1.1;g.visible=e>0;g.position.y=BY-(PH[k]+4)*(1-back(e))});conf((bt-A1)*B);
  G.render(S,C);x.globalAlpha=1;x.drawImage(bgc,0,0);x.drawImage(G.domElement,0,0);
  if(race.visible){const A=1-cl((bt-R1)*2),yr=label(q);lab.sort((a,b)=>b[2]-a[2]);
   if(ST=='race')for(const [d,i,r,len,v,z,vis] of lab){const y=rowY(r),k=cl((len-4.4)/.5),bx=X0+ox,a=A*cl(vis)*cl((bt-.6-r*.12)*2),n=pj(bx+.27,y,z+.45);x.globalAlpha=a;text(String(Math.round(r)+1),n[0],n[1]+17,46,'#fff',{st:.2});if(k<1){x.globalAlpha=a*(1-k);const p=pj(bx+len+1.42,y,z+.5);text(d.n,p[0],p[1]-10,38,'#fff',{al:'left',b:1,st:.18,max:1050-p[0]});text(tick(v),p[0],p[1]+38,50,ACC,{al:'left'})}if(k>0){x.globalAlpha=a*k;const p=pj(bx+len-.28,y,z+.46);text(tick(v),p[0],p[1]+20,56,'#fff',{al:'right'});const w=x.measureText(tick(v)).width;text(d.n,p[0]-w-22,p[1]+17,46,'#fff',{al:'right',b:1,st:.18,max:p[0]-w-150})}}
@@ -51,9 +51,9 @@ window.draw=f=>{const t=f/FPS,bt=t/B,q=yi(bt),Fz=yf(bt);uT.value=t;const isPod=b
   if(yr){const [X,Y,s]=ST=='race'?[808,1360,230]:ST=='columns'?[800,770,190]:ST=='pie'?[540,1060,96]:[540,500,120];x.globalAlpha=A*cl(bt-1);text(yr,X,Y,s,ACC,{st:.1})}
   x.globalAlpha=A;const bp=ST=='race'?[790,905]:ST=='columns'?[790,1010]:ST=='pie'?[800,520]:[800,1500];if(bt>.6&&bt<R0+1.2){x.globalAlpha=A*cl((R0+1.2-bt)*2);badge('WHO ENDS UP','#1?',...bp,(bt-.6)*2)}if(lead){const e=bt-lead[0]-.3;if(e>0&&e<5){x.globalAlpha=A*cl((5-e)*2);badge('NEW #1',lead[1].n+'!',...bp,e*2)}}x.globalAlpha=1}
  if(isPod){const g=x.createLinearGradient(0,0,0,820);g.addColorStop(0,DK+'cc');g.addColorStop(1,DK+'00');x.fillStyle=g;x.fillRect(0,0,W,820);
-  if(bt<44)pop((bt-R1-.7)*2,540,560,()=>{text('AND THE',540,480,120,'#fff');text('TOP 3 ARE...',540,640,150,ACC,{max:920})});if(bt>=60&&bt<64)pop((bt-60)*2,540,520,()=>text('AND #1 IS...',540,560,170,ACC,{max:920}));
-  PL.forEach(([a,z],k)=>{if(bt<a||bt>=(k==1?60:z))return;const d=win[k],e=bt-a,v=d.v[NY],fx=topic.facts[2-k]||[];pop(e*2,540,420,()=>{text(['3RD PLACE','2ND PLACE','THE WINNER'][k],540,k==2?282:305,88,MED[k]);text(d.n,540,462,k==2?165:150,'#fff',{max:940})});pop((e-.5)*2,540,560,()=>text(e>2.6?long(v):long(v*eo((e-.5)/2)),540,592,118,ACC,{max:940}));fx.forEach((s,i)=>pop((e-2-i)*2,540,650+i*70,()=>plate(s,668+i*74,i?'#8dffb5':'#fff')))});
-  if(bt>=FIN){pop((bt-FIN)*2,540,460,()=>{text(CTA[0],540,430,140,'#fff',{max:900});text(CTA[1],540,590,140,ACC,{max:900})});pop((bt-FIN-1.5)*2,540,680,()=>text(CTA[2],540,682,62,'#fff',{b:1}));text('Data: '+topic.source,540,735,34,'#e6ebff',{b:1,max:980})}
+  if(bt<A3)pop((bt-R1-.7)*2,540,560,()=>{text('AND THE',540,480,120,'#fff');text('TOP 3 ARE...',540,640,150,ACC,{max:920})});if(bt>=G1&&bt<A1)pop((bt-G1)*2,540,520,()=>text('AND #1 IS...',540,560,170,ACC,{max:920}));
+  PL.forEach(([a,z],k)=>{if(bt<a||bt>=z)return;const d=win[k],e=bt-a,v=d.v[NY],fx=topic.facts[2-k]||[];pop(e*2,540,420,()=>{text(['3RD PLACE','2ND PLACE','THE WINNER'][k],540,k==2?282:305,88,MED[k]);text(d.n,540,462,k==2?165:150,'#fff',{max:940})});pop((e-.5)*2,540,560,()=>text(e>2.6?long(v):long(v*eo((e-.5)/2)),540,592,118,ACC,{max:940}));fx.forEach((s,i)=>pop((e-(Q?1.2:2)-i*(Q?.6:1))*2,540,650+i*70,()=>plate(s,668+i*74,i?'#8dffb5':'#fff')))});
+  if(bt>=FIN){if(REST.length>=4){const land=it.every(d=>d.cc&&!d.person);pop((bt-FIN)*2,540,300,()=>text(land?'FIND YOUR COUNTRY':'WHO IS TOO LOW?',540,292,112,ACC,{max:960}));const rh=Math.min(92,650/REST.length);REST.forEach((d,i)=>pop((bt-FIN-.35-i*.12)*2.4,540,400+i*rh,()=>{const y=350+i*rh;x.fillStyle=DK+'e6';x.beginPath();x.roundRect(70,y,940,rh-10,16);x.fill();text('#'+(i+4),150,y+rh*.62,rh*.55,ACC,{st:.02});x.drawImage(d.ft.image,215,y+6,(rh-22)*4/3,rh-22);text(d.n,235+(rh-22)*4/3,y+rh*.6,rh*.5,'#fff',{al:'left',b:1,st:.02,max:400});text(long(d.v[NY]),985,y+rh*.6,rh*.5,'#fff',{al:'right',st:.02,max:300})}))}else{pop((bt-FIN)*2,540,460,()=>{text(CTA[0],540,430,140,'#fff',{max:900});text(CTA[1],540,590,140,ACC,{max:900})});pop((bt-FIN-1.5)*2,540,680,()=>text(CTA[2],540,682,62,'#fff',{b:1}))}text('Data: '+topic.source,540,REST.length>=4?372+REST.length*Math.min(92,650/REST.length):735,30,'#e6ebff',{b:1,max:980})}
   PL.forEach(([a],k)=>flash(bt-a,k==2))}
  mark();return done()};
 window.ready=1;

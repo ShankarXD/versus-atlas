@@ -11,7 +11,9 @@ def low(s):
     o=[];place=False
     for w in s.replace('₂','2').split():
         k=w.strip('(),:');o.append(w if k in KEEP else w.capitalize() if place and k not in('THE','AND','OF','WORLD') else w.lower());place=(place and k not in('BY',)) or k in('IN','FROM')
-    return ' '.join(o).replace(' / ',' or ').replace('&','and')
+    s=' '.join(o).replace(' / ',' or ').replace('&','and')
+    for w in('Wikipedia','World Cup','January','February','March','April','June','July','August','September','October','November','December'): s=re.sub(rf'\b{w}\b',w,s,flags=re.I)
+    return s
 def name(s): return ' '.join(w if w in('USA','UK','UAE','DR') else w.capitalize() for w in s.split())
 def say(v): # "10,893 MT" -> "10,893 million tonnes"
     v=re.sub(r'(\d)\.0\b',r'\1',v)
@@ -20,11 +22,13 @@ def say(v): # "10,893 MT" -> "10,893 million tonnes"
     return v.lower().replace('$','$')
 import topics
 F=lambda v,f:say(topics.F(v,f))
-title=low(T['title']);sub=low(T['sub']);S=[]
+title=low(T['title']);sub=low(T['sub']);S=[];HK=T.get('hooksay','');M=TL.get('m',{})
+HK=' '.join(w.capitalize() if w.isupper() and w not in KEEP and len(w)>1 else w for w in HK.split())
+if 'WIKIPEDIA' in T['sub']: sub=sub.replace('wikipedia','Wikipedia')
 def slot(at,end,facts,fb): S.append(dict(at=round(at*B,2),room=round((end-at)*B,2),facts=facts,fb=fb))
 if K=='versus':
     a,b=[name(x['n']) for x in T['vs']];rd=T['rounds'];P=TL['passes'];L=P[1]-P[0] if len(P)>1 else 10;win=TL['big'][-1];sc=[0,0]
-    slot(.3,P[0]+.6,f'{a} against {b}, {len(rd)} rounds. Ask who wins, make people pick a side.',f'{a} or {b}? Pick one. Now.')
+    slot(.3,P[0]+.6,f'{a} against {b}, {len(rd)} rounds.{" It is about which one more people look up on Wikipedia." if "WIKIPEDIA" in T["sub"] else ""} Open with this true surprise: {HK}. Then make people pick a side. Do not say who wins.',f'{a} or {b}? {up(HK)}.')
     for i,r in enumerate(rd):
         w=None if abs(r['a']-r['b'])<1e-9 else 0 if r['a']>r['b'] else 1
         if w is not None: sc[w]+=1
@@ -34,7 +38,7 @@ if K=='versus':
     slot(win,win+9,f"final result: {W or 'a draw'}, {max(sc)} to {min(sc)}. The big reveal.",f"{W} takes it, {max(sc)} to {min(sc)}!" if W else f"It's a draw. {sc[0]} all!")
     slot(win+9.3,TL['end']-.6,'ask one short question that makes people comment, about this exact result','Did you see that coming?')
 else:
-    it=sorted(T['items'],key=lambda d:-d['v'][-1])[:10];N=[name(d['n']) for d in it];V=[F(d['v'][-1],T['fmt']) for d in it];fx=[' / '.join(low(z) for z in q) for q in T['facts']];yrs=f" from {T['times'][0]} to {T['times'][-1]}" if T.get('times') else ''
+    it=sorted(T['items'],key=lambda d:-d['v'][-1])[:10];N=[name(d['n']) for d in it];V=[F(d['v'][-1],T['fmt']) for d in it];fx=[' / '.join(low(z) for z in q) for q in T['facts']];yrs=(lambda d:f" from {T['times'][0]//d} to {T['times'][-1]//d}")(12 if T.get('months') else 1) if T.get('times') else ''
     lead=sorted(T['items'],key=lambda d:-d['v'][0])[0]['n'] if T.get('times') else None
     ctx=f"{title} {sub}{yrs}."
     if K=='towers':
@@ -46,13 +50,14 @@ else:
         slot(P[n-1]+2.2,TL['end']-10.5,f'number one: {nm(n-1)} with {va(n-1)}. {fx[0]}. The big reveal: hold the name back for a moment.',f'And number one... {nm(n-1)}! {va(n-1)}.')
         slot(TL['end']-9.6,TL['end']-1,'ask one short question that makes people comment, about this exact result','Would you have guessed that?')
     else:
-        slot(.3,8.5,ctx+(f' {name(lead)} is ahead at the start.' if lead else '')+' Open with a question or a bold claim that makes people stay. Do not say who wins.',f'{up(title)} {sub}. Who do you think comes first?')
-        o=[x for x in N[3:7]];slot(13,24,f'the chart is moving{yrs}. Outside the top three: {", ".join(f"{n} {v}" for n,v in zip(N[3:7],V[3:7]))}. Say one surprising true thing about who misses the top three.' ,f'And look, {o[0] if o else N[-1]} does not even make the top three.')
-        slot(28,39,'tension before the podium: the top three are about to lock in. Do not name them.','Keep your eyes on the top. It is about to lock in.')
-        slot(44,51.8,f'third place: {N[2]} with {V[2]}.',f'Third place, {N[2]}. {V[2]}.')
-        slot(52,59.8,f'second place: {N[1]} with {V[1]}.',f'Second, {N[1]}, with {V[1]}.')
-        slot(60.3,71.5,f'number one: {N[0]} with {V[0]}. {fx[0]}. Build up for a second, then the name.',f'And number one... {N[0]}! {V[0]}.')
-        slot(72.3,79.2,'ask one short question that makes people comment, about this exact result','Did you expect that?')
+        sh=T.get('short');r1,p3,p2,g1,p1,fin=[M.get(k,d) for k,d in(('r1',40),('p3',44),('p2',52),('g1',60),('p1',64),('fin',72))]
+        slot(.3,8.5,ctx+f' Open with this true surprise: {HK}. Then the topic in a few words. Do not say who wins.',f'{up(HK)}. {up(title)} {sub}.')
+        o=[x for x in N[3:7]];slot(11 if sh else 13,r1-1 if sh else 24,f'the chart is moving{yrs}. Outside the top three: {", ".join(f"{n} {v}" for n,v in zip(N[3:7],V[3:7]))}. Say one surprising true thing about who misses the top three.' ,f'And look, {o[0] if o else N[-1]} does not even make the top three.')
+        if not sh: slot(28,39,'tension before the podium: the top three are about to lock in. Do not name them.','Keep your eyes on the top. It is about to lock in.')
+        slot(p3,p2-.2,f'third place: {N[2]} with {V[2]}.',f'Third place, {N[2]}. {V[2]}.')
+        slot(p2,g1-.2,f'second place: {N[1]} with {V[1]}.',f'Second, {N[1]}, with {V[1]}.')
+        slot(g1+.3,fin-.5,f'number one: {N[0]} with {V[0]}. {fx[0]}. Build up for a second, then the name.',f'And number one... {N[0]}! {V[0]}.')
+        slot(fin+.3,TL['end']-.8,'the list of places four to ten appears now. '+('Tell people to find their own country on the list, and ask where it is.' if all(x.get('cc') and not x.get('person') for x in it) else 'Ask who on the list is placed too low.'),'Now find yours on the list.' if all(x.get('cc') and not x.get('person') for x in it) else 'So who is way too low here?')
 for s in S: s['max']=max(4,int(s['room']*(2.25 if K=='versus' else 2.6)))
 nums=lambda s:set(re.sub(r'[,]','',x).rstrip('.') for x in re.findall(r'\d[\d,.]*',s))
 def script():

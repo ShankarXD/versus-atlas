@@ -1,6 +1,6 @@
 """365-day plan (what to compare) + builder (fetch live numbers, write title, facts, caption, hashtags)."""
-import json,math,random,re,sys,collections,datetime,itertools,os
-import sources as S
+import json,math,random,re,sys,collections,datetime,itertools,os,hashlib
+import sources as S, fame as FA
 # ---------- indicator books:  code | TITLE | format | emoji | cat | additive?
 WB=[l.split('|') for l in '''SP.POP.TOTL|MOST POPULATED COUNTRIES|n|1f465|population|1
 SP.DYN.LE00.IN|WHERE PEOPLE LIVE LONGEST|u YEARS|1f475|life|0
@@ -126,7 +126,7 @@ pisa-test-score-mean-performance-on-the-reading-scale|BEST STUDENT READERS: PISA
 nuclear-warhead-stockpiles-lines|BIGGEST NUCLEAR ARSENALS|n|2622|military|1
 number-of-internet-users|MOST PEOPLE ONLINE|n|1f4f6|tech|1
 happiness-cantril-ladder|HAPPIEST COUNTRIES (0-10)|u|1f600|life|0
-average-height-of-men|TALLEST MEN|u CM|1f9cd-200d-2642-fe0f|life|0
+average-height-of-men|TALLEST MEN BY BIRTH YEAR|u CM|1f9cd-200d-2642-fe0f|life|0
 daily-per-capita-caloric-supply|WHO HAS THE MOST FOOD (KCAL A DAY)|u|1f354|food|0
 electric-car-sales|MOST ELECTRIC CARS SOLD|n|1f697|tech|1
 cumulative-number-of-objects-launched-into-outer-space|MOST OBJECTS SENT TO SPACE|n|1f6f0|space|1
@@ -200,6 +200,47 @@ def race(title,sub,fmt,rows,T,src,cat,emoji,seed,add=False,world=None,unitword=N
         if len(f)<2 and i and len(rows)>4 and rows[min(9,len(rows)-1)][2][-1]>0 and v[-1]/rows[min(9,len(rows)-1)][2][-1]>1.15: f.append(f'{v[-1]/rows[min(9,len(rows)-1)][2][-1]:.1f}× THE #{min(10,len(rows))} SPOT')
         fx.append(f[:2])
     return dict(title=title,sub=sub,fmt=fmt,items=it,times=T if not static else None,facts=fx,win=[F(r[2][-1],fmt) for r in rows[:3]],source=src,cat=cat,emoji=emoji,additive=bool(add))
+GIANT=['USA','CHN','IND','GBR','DEU','JPN','RUS','FRA','BRA','CAN','AUS']
+def giants(raw,y):
+    v={k:next((d[t] for t in range(y,y-6,-1) if t in d),None) for k,d in raw.items()};o=sorted((k for k in v if v[k]),key=lambda k:-v[k]);return [[nm(k),o.index(k)+1] for k in GIANT if k in o]
+def order(R):
+    """the side that wins in the end starts behind, so nobody can stop watching after round one"""
+    w=lambda x:0 if abs(x['a']-x['b'])<1e-9 else 1 if x['a']>x['b'] else -1;s=sum(map(w,R));gap=lambda x:max(x['a'],x['b'])/max(1e-9,min(x['a'],x['b']))
+    A=sorted([x for x in R if w(x)*(1 if s>=0 else -1)>0],key=gap);B=sorted([x for x in R if w(x)*(1 if s>=0 else -1)<0],key=gap);D=[x for x in R if w(x)==0]
+    if s==0: # level at the end: swap the lead all the way
+        o=[]
+        while A or B: o+=([B.pop(0)] if B else [])+([A.pop(0)] if A else [])
+        return D+o
+    if len(B)>=2: return B[:2]+D+A if len(B)==2 else B[:2]+[A[0]]+B[2:]+D+A[1:]
+    return B+D+A
+def money(v): return F(v,'$').replace(' MILLION','M').replace(' BILLION','B').replace(' TRILLION','T')
+def hook(t,sp):
+    """one short true line that makes people stop: (on screen, for the presenter)"""
+    r=random.Random(sp['s']*31);k=sp['k']
+    if 'vs' in t:
+        a,b=[x['n'] for x in t['vs']];Q={x['t']:x for x in t['rounds']};gap=max(((max(x['a'],x['b'])/min(x['a'],x['b']),x) for x in t['rounds'] if min(x['a'],x['b'])>0),key=lambda z:z[0],default=(1,None));w=sum((x['a']>x['b'])-(x['a']<x['b']) for x in t['rounds'])
+        if k=='a2' and 'BODY WEIGHT' in Q:
+            x=Q['BODY WEIGHT'];g=max(x['a'],x['b'])/min(x['a'],x['b'])
+            if g>=3: return f'ONE IS {g:,.0f}× HEAVIER',f'one of them is {g:,.0f} times heavier, but weight is only one round'
+        if k=='p2' and 'WEALTH PER DAY ALIVE' in Q:
+            m=max(Q['WEALTH PER DAY ALIVE']['a'],Q['WEALTH PER DAY ALIVE']['b']);return f'{money(m)} FOR EVERY DAY ALIVE',f'one of them has made {F(m,"$").lower()} for every single day alive'
+        if k=='wv':
+            x=next(x for x in t['rounds'] if x['t'].startswith('VIEWS SINCE'));n=x['a']+x['b']
+            if abs(w)<=2: return 'CLOSER THAN YOU THINK','this one is much closer than people think, and the lead changes'
+            return f"LOOKED UP {n/1e6:.0f} MILLION TIMES",f"together they were looked up {n/1e6:.0f} million times, but one is far ahead"
+        if k=='f2': n=int(Q['GOALS']['a']+Q['GOALS']['b']);return f'{n} GOALS. ONE BOSS.',f'{n} goals between these two so far'
+        if gap[0]>=4: return f'{gap[0]:,.0f}× APART IN ONE ROUND',f"in one round they are {gap[0]:,.0f} times apart"
+        return ('IT GOES TO THE LAST ROUND','it goes down to the very last round') if abs(w)<=1 else ('THE FIRST ROUND LIES','do not trust the first round')
+    it=sorted(t['items'],key=lambda d:-d['v'][-1]);top={x['n'] for x in it[:3]};G=[g for g in t.get('giants',[]) if g[0] not in top and g[1]>=5]
+    if G:
+        n,p=G[0] if G[0][0]=='USA' or r.random()<.5 else r.choice(G[:3]);return f'{n} IS ONLY #{p}',f'{n} only comes in at number {p}'
+    v=it[0]['v'][-1];s=sum(x['v'][-1] for x in it[:10])
+    if t.get('additive') and v/s>=.4: return f'#1 HAS {v/s*100:.0f}% OF THIS LIST',f'number one alone holds {v/s*100:.0f} percent of this whole top ten'
+    if t.get('times'):
+        f=max(t['items'],key=lambda d:d['v'][0])
+        if f['n']!=it[0]['n']: return f"{f['n']} LOSES THE LEAD",f"{f['n']} starts in front and does not stay there"
+    if len(it)>1 and it[1]['v'][-1] and v/it[1]['v'][-1]>=1.8: g=v/it[1]['v'][-1];return f'#1 IS {g:.1f}× AHEAD'.replace('.0×','×'),f'number one is {g:.1f} times ahead of number two'
+    return r.choice([('YOU WILL MISS #2','almost nobody guesses number two'),('#1 WINS BY A HAIR','the top spot is very close')][:1 if v/max(1e-9,it[1]['v'][-1])>1.08 else 2])
 def by_country(d,row,reg,src,seed,want=10):
     C=S.countries();ok=REG[reg][1];pop=None
     code,title,fmt,emoji,cat,add=row;add=add=='1'
@@ -210,7 +251,7 @@ def by_country(d,row,reg,src,seed,want=10):
     r=series(raw,want)
     if not r: return None
     T,o=r;w=d.get('WLD') or d.get('OWID_WRL');w=w.get(T[-1]) if (add and w and reg=='WORLD') else None
-    return race(title,REG[reg][0],fmt,[(nm(k),dict(cc=C[k]['cc'],id=S.NUM[C[k]['cc']]),v) for k,v in o.items()],T,f'{src}, {T[0]}–{T[-1]}',cat,emoji,seed,add,w)|{'noun':NOUN.get(code,'')}
+    return race(title,REG[reg][0],fmt,[(nm(k),dict(cc=C[k]['cc'],id=S.NUM[C[k]['cc']]),v) for k,v in o.items()],T,f'{src}, {T[0]}–{T[-1]}',cat,emoji,seed,add,w)|{'noun':NOUN.get(code,''),'giants':giants(raw,T[-1])}
 # ---------- people
 CEL='steven-spielberg george-lucas michael-jordan oprah-winfrey sam-altman tim-cook jay-z taylor-swift kim-kardashian tiger-woods lebron-james tyler-perry jk-rowling cristiano-ronaldo arnold-schwarzenegger bruce-springsteen jerry-seinfeld beyonce-knowles-carter rihanna donald-trump mark-cuban peter-jackson'.split()
 # ---------- animals: AnAge name -> emoji
@@ -253,6 +294,37 @@ def build(sp):
         row=next(r for r in OW if r[0]==sp['i']);i=sp['i']
         d=S.owid(EN,i[2:]) if i[:2]=='E:' else S.owid(CO,i[2:]) if i[:2]=='C:' else S.owid(GR%i,None)
         return by_country(d,row,sp['r'],'Our World in Data',sd)
+    if k=='wv':
+        g=FA.group(sp['g']);W={x[0]:x for x in g['who']};P=[W[sp['a']],W[sp['b']]];D=[FA.reads(x[1]) for x in P];e=FA.end();M=sorted(set(D[0])&set(D[1]));R=[]
+        if len(M)<13 or e not in M or min(sum(d.values()) for d in D)<3e5: return None
+        old=M[0]<=2016*12+6;y0=M[0]//12+(M[0]%12>0 and not old);yr=lambda d:sum(v for m,v in d.items() if m>e-12);S0=[[m for m in M if D[i][m]>D[1-i][m]] for i in(0,1)]
+        def add(t,a,b,f):
+            if a or b: R.append(dict(t=t,a=sig(a),b=sig(b),fmt=f))
+        add('VIEWS IN '+datetime.date(2000,e%12+1,1).strftime('%B').upper(),D[0][e],D[1][e],'n');add('VIEWS IN 12 MONTHS',yr(D[0]),yr(D[1]),'n');add(f'VIEWS SINCE {max(2016,M[0]//12)}',sum(D[0][m] for m in M),sum(D[1][m] for m in M),'n')
+        add('BIGGEST MONTH EVER',max(D[0].values()),max(D[1].values()),'n');add('MONTHS IN THE LEAD',len(S0[0]),len(S0[1]),'n MONTHS')
+        if sp['g']=='foot':
+            G=FA.cupgoals();a,b=[G.get(x[1],0) for x in P]
+            if a and b: R.pop(1);add('WORLD CUP GOALS',a,b,'n GOALS')
+        l=FA.tongues([x[1] for x in g['who']]);l=[l[g['who'].index(x)] for x in P]
+        if min(l)>1: add('LANGUAGES ON WIKIPEDIA',*l,'n')
+        if len(R)<5: return None
+        return dict(vs=[dict(n=x[0],**FA.look(sp['g'],x)) for x in P],rounds=R[:6],title=f"{P[0][0]} VS {P[1][0]}",sub='FAME BATTLE: WIKIPEDIA VIEWS',source=f"Wikipedia page views, {max(2016,M[0]//12)}–{e//12}"+(' and match records' if any('GOALS' in x['t'] for x in R) else ''),cat=g['cat'],emoji=g['em'])
+    if k in('wr','wt'):
+        g=FA.group(sp['g']);e=FA.end();raw={};by={x[0]:x for x in g['who']}
+        for x in g['who']:
+            try: d=FA.reads(x[1])
+            except RuntimeError: continue
+            if e in d and len(d)>14: raw[x[0]]=d
+        if len(raw)<8: return None
+        a=2016*12+(11 if k=='wr' else 0);T=list(range(a,e+1));V={}
+        for n,d in raw.items():
+            if k=='wr': V[n]=[sum(d.get(m-j,0) for j in range(12)) for m in T]
+            else:
+                z=0;v=[]
+                for m in T: z+=d.get(m,0);v.append(z)
+                V[n]=v
+        q=race(g['title'],'BY YEARLY WIKIPEDIA VIEWS' if k=='wr' else 'BY ALL WIKIPEDIA VIEWS SINCE 2016','n',[(n,FA.look(sp['g'],by[n]),v) for n,v in V.items()],T,f'Wikipedia page views, 2016–{e//12}',g['cat'],g['em'],sd,False)
+        q['months']=1;q['noun']='VIEWS';q['facts']=[[x.replace(str(T[0]),str(T[0]//12)) for x in f] for f in q['facts']];return q
     if k=='c2':
         C=S.countries();a,b=sp['a'],sp['b'];R=[]
         for i,t,f in RND:
@@ -275,6 +347,7 @@ def build(sp):
     if k=='a2':
         D={x['Common name']:x for x in S.animals() if x['Common name'] in ANI};A,Bb=D[sp['a']],D[sp['b']];R=[]
         for key,t,f,m in((W_,'BODY WEIGHT','u KG',.001),(L_,'LONGEST LIFE RECORDED','u YEARS',1),(G_,'PREGNANCY / INCUBATION','u DAYS',1),(B_,'BABY WEIGHT','u KG',.001),(N_,'BABIES AT ONCE','u',1),('Female maturity (days)','DAYS TO GROW UP','u DAYS',1)):
+            if key==W_ and 'Tiger' in(sp['a'],sp['b']): continue  # the database holds a small female average here
             if A[key] and Bb[key]: R.append(dict(t=t,a=sig(float(A[key])*m,4),b=sig(float(Bb[key])*m,4),fmt=f))
         if len(R)<4: return None
         n=lambda x:NICE.get(x,x.upper());return dict(vs=[dict(n=n(sp['a']),em=ANI[sp['a']]),dict(n=n(sp['b']),em=ANI[sp['b']])],rounds=R,title=f"{n(sp['a'])} VS {n(sp['b'])}",sub='ANIMAL BATTLE',source='AnAge animal database (HAGR)',cat='animals',emoji='1f43e')
@@ -419,7 +492,7 @@ def pools(rnd):
         for z in({}, {'x':'F'}): P['sp'].append((rnd.random(),dict(k='oa',p=q,**z)))
     for v in P.values(): v.sort(key=lambda x:x[0])
     return {k:[x[1] for x in v] for k,v in P.items()}
-VSK={'c2','f2','a2','p2'};CTRY={'wb','ow','bc','or','fr'}
+VSK={'c2','f2','a2','p2','wv'};CTRY={'wb','ow','bc','or','fr'}
 def plan(seed=2027,days=365,check=True):
     rnd=random.Random(seed);P=pools(rnd);good=collections.defaultdict(list);seen=set();bad=0
     need=dict(gc=45,wb=640,ow=300,mil=70,c2=190,f2=130,a2=230,ar=110,p2=180,pr=170,gw=14,sp=250);n=0
@@ -457,7 +530,8 @@ HOOK=['Did you guess #1? 👀','Pause at the podium… were you right?','The end
 HVS=['Call the winner before round 1 👀','Closer than you think 😳','It flips in the last rounds 🔥','Round by round, number by number 🥊','Your pick vs the data. Who wins?','Do not skip to the end 🤐','Most people pick the wrong side 🤯','Sound on for this one 🔊','One round changes everything ⚡','Pick a side now. No switching 😤']
 ASK=['Who did you think would win? Comment below 💬','Is your country on the list? Tell us where you are watching from 🌍','What should we race next? Best idea gets made 👇','What place did you expect your favourite to finish in?','Drop your top 3 guess in the comments ✍️','Which result surprised you most?','Agree with this ranking? Let us know 👇','What would you add to this list?']
 AVS=['Pick a side: {a} or {b}? 👇','{a} or {b}? Comment your pick 💬','Were you team {a} or team {b}?','Did {w} deserve it? Tell us below 👇']
-TAG=dict(population='#population #demographics',life='#life #health #worldfacts',money='#money #economy #wealth',trade='#trade #economy #business',industry='#industry #manufacturing',food='#food #farming #foodfacts',work='#work #jobs #economy',military='#military #defense #army',travel='#travel #tourism #travelfacts',tech='#technology #tech #innovation',nature='#nature #planet #environment',pollution='#pollution #climate #environment',energy='#energy #power #electricity',education='#education #school #students',society='#society #world',space='#space #satellite #science',animals='#animals #wildlife #animalfacts #nature',people='#networth #billionaire #rich #forbes',places='#geography #travel #amazingplaces',football='#football #soccer #worldcup #footballfacts',olympics='#olympics #sports #medals #athletes',battle='#versus #countrycomparison #geography')
+TAG=dict(population='#population #demographics',life='#life #health #worldfacts',money='#money #economy #wealth',trade='#trade #economy #business',industry='#industry #manufacturing',food='#food #farming #foodfacts',work='#work #jobs #economy',military='#military #defense #army',travel='#travel #tourism #travelfacts',tech='#technology #tech #innovation',nature='#nature #planet #environment',pollution='#pollution #climate #environment',energy='#energy #power #electricity',education='#education #school #students',society='#society #world',space='#space #satellite #science',animals='#animals #wildlife #animalfacts #nature',people='#networth #billionaire #rich #forbes',places='#geography #travel #amazingplaces',football='#football #soccer #worldcup #footballfacts',olympics='#olympics #sports #medals #athletes',battle='#versus #countrycomparison #geography',fame='#popculture #famous',sport='#sports #athletes')
+credit=lambda t:'Photos: '+', '.join(t['credits'])+', via Wikimedia Commons\n' if t.get('credits') else ''
 def words(t,sp):
     r=random.Random(sp['s']*7919);vs='vs' in t;tt=t['title'].title().replace('Vs','vs').replace("'S","'s").replace('Usa','USA').replace('Uk ','UK ').replace('Gdp','GDP').replace('Co₂','CO2').replace('Uae','UAE')
     if vs:
@@ -465,9 +539,11 @@ def words(t,sp):
         T=lambda x:x if len(x)<4 else x.title();l1=f"{tt}: {len(t['rounds'])} rounds, one winner 🥊";l2='Rounds: '+', '.join(x['t'].capitalize().replace('gdp','GDP') for x in t['rounds'])+'.';ask=r.choice(AVS).format(a=T(a),b=T(b),w=T(w));tags=['#'+re.sub(r'\W','',T(a)),'#'+re.sub(r'\W','',T(b)),'#versus']
     else:
         l1=f"{tt} {t['sub'].title().replace('G20','G20')} 📊";y=t.get('times');l2=(f"Real numbers, year by year, from {y[0]} to {y[-1]}." if y and not t.get('months') else f"The race from {y[0]//12} to {y[-1]//12}." if y else 'Watch the numbers climb until the top 3 step up.');ask=r.choice(ASK);tags=['#top10','#ranking']+(['#'+re.sub(r'\W','',x['n'].title()) for x in t['items'][:3]] if r.random()<.6 else ['#datavisualization','#didyouknow'])
-    tags+=TAG.get(t['cat'],'').split()+r.sample(['#facts','#comparison','#data','#viral','#reels','#learnontiktok'[:0] or '#learn','#world','#trending'],3)
+    tags+=TAG.get(t['cat'],'').split()+r.sample(['#facts','#comparison','#data','#stats','#learn','#world','#didyouknow'],3)
     tags=list(dict.fromkeys(x for x in tags if len(x)>2))[:11]
-    return dict(text=f"{l1}\n\n{r.choice(HVS if vs else HOOK)}\n{l2}\n\n{ask}\n\n📌 Source: {t['source']}\nFollow Versus Atlas for 6 new battles every day.",tags=' '.join(tags[:6]),title=tt[:90])
+    hs=t.get('hooksay','');hs=(hs[:1].upper()+hs[1:]+'.') if hs else r.choice(HVS if vs else HOOK)
+    for x in(t['vs'] if vs else t['items']): hs=hs.replace(x['n'],proper(x['n']))
+    return dict(text=f"{hs}\n\n{l1}\n{l2}\n\n{ask}\n\n📌 Source: {t['source']}\n{credit(t)}New battles every day on Versus Atlas.",tags=' '.join(tags[:6]),title=tt[:90])
 def proper(s):
     s=' '.join(w if w in('USA','UAE','UK','USSR','GDP','CO2','CO₂','DR') else w.lower() if w in('OF','THE','AND','IN','ON','AT','PER','FROM','VS') and i else w.capitalize() if not re.search(r"[-/.]",w) else w.title() for i,w in enumerate(s.split()));return s.replace('Co₂','CO2')
 def value(v):
@@ -498,10 +574,23 @@ def card(t,rows,sp):
                 if g[0][0]<.95: d.append(f"{g[0][1]} went the other way, down {(1-g[0][0])*100:.0f}%.")
         desc=' '.join(d);table='\n'.join(f"{i}. {n}: {value(q[1])}" for i,(n,q) in enumerate(zip(N,rows),1));ask=r.choice(['Which place surprised you most?','Who is missing from this list?','Did you expect that number one?','What should we rank next?','Is your country on it?' if it[0].get('cc') and not it[0].get('person') else 'Who did you expect higher up?']);tags=['#top10','#ranking','#'+re.sub(r'\W','',N[0])]
     tags=list(dict.fromkeys(tags+TAG.get(t['cat'],'').split()+['#facts']))[:5]
-    return dict(text='\n\n'.join(x for x in(head,desc,table,ask,f"Source: {t['source'].replace('_',' ')}\nThe animated version is in our reels.") if x),tags=' '.join(tags))
+    return dict(text='\n\n'.join(x for x in(head,desc,table,ask,f"Source: {t['source'].replace('_',' ')}\n{credit(t)}The animated version is in our reels.") if x),tags=' '.join(tags))
 def topic(sp):
     t=build(sp)
     if not t: raise ValueError('not enough live data')
+    if 'vs' in t:
+        if sp.get('sh') and len(t['rounds'])>5: # short reel: five rounds, the closest-looking duplicate goes
+            i=next((i for i,x in enumerate(t['rounds']) if x['t'] in('NET WORTH A YEAR AGO','VIEWS IN 12 MONTHS','CLEAN SHEETS','BABY WEIGHT')),len(t['rounds'])-1);t['rounds'].pop(i)
+        t['rounds']=order(t['rounds'])
+    for x in t.get('vs') or t['items']: # free photos of places, food and planets are kept beside the reel while it is drawn
+        if x.get('ph'):
+            p='out/ph_'+hashlib.md5(x['ph'].encode()).hexdigest()[:12]+'.jpg'
+            try:
+                if not os.path.exists(p): os.makedirs('out',exist_ok=True);open(p,'wb').write(S.get(x['ph'],60))
+                x['ph']=p
+            except Exception as e: x.pop('ph');x.pop('by',None);print('no photo',x['n'],repr(e)[:80])
+    t['credits']=sorted({f"{x['by']} ({x['lic']})" for x in t.get('vs') or t['items'][:10] if x.get('ph') and x['lic'].startswith('CC BY')})
+    t['hookline'],t['hooksay']=hook(t,sp);t['short']=bool(sp.get('sh')) and sp['t']!='towers'
     t.update(template=sp['t'],theme=sp['th'],seed=sp['s'],caption=words(t,sp));return t
 if __name__=='__main__':
     if sys.argv[1]=='plan': json.dump(plan(),open('plan.json','w'),separators=(',',':'),ensure_ascii=False);p=json.load(open('plan.json'));print(len(p['days']),sum(map(len,p['days'])),len({x['_'] for d in p['days'] for x in d}),'reserve',len(p['reserve']))

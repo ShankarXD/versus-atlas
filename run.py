@@ -97,9 +97,14 @@ def save(msg):
         if subprocess.run(['git','push','-q']).returncode==0: return
         subprocess.run(['git','pull','-q','--rebase'])
     raise SystemExit('could not save state; stopping so nothing is posted twice')
-def make(day,slot):
+def make(day,slot,live=False):
     import topics as T
-    P=json.load(open('plan.json'));cand=[P['days'][(day-1)%len(P['days'])][slot-1]];pathlib.Path('out').mkdir(exist_ok=True)
+    P=json.load(open('plan.json'))
+    if live:
+        import learn;learn.swap(sys.modules[__name__],P,day,slot,datetime.datetime.now(TZ))
+    sp=P['days'][(day-1)%len(P['days'])][slot-1];nm=state.get('swap',{}).get(f'{day}-{slot}')
+    if nm: sp=next((x for d in P['days'] for x in d if x['_']==nm),sp)
+    cand=[sp];pathlib.Path('out').mkdir(exist_ok=True)
     while True:
         sp=cand.pop()
         try:
@@ -107,7 +112,7 @@ def make(day,slot):
             d=float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0','out/reel.mp4'],capture_output=True,text=True).stdout)
             q=json.loads(subprocess.run(['ffprobe','-v','error','-select_streams','v','-show_entries','stream=width,height,avg_frame_rate','-of','json','out/reel.mp4'],capture_output=True,text=True).stdout)['streams'][0];a,b=map(int,q['avg_frame_rate'].split('/'));print('film',q['width'],'x',q['height'],round(a/b,2),'fps',round(d,1),'s',round(os.path.getsize('out/reel.mp4')/1e6),'MB',flush=True)
             if (q['width'],q['height'])!=(1080,1920) or abs(a/b-60)>.5: raise RuntimeError(f'wrong format {q}')
-            if not 29.5<=d<=40.5 or os.path.getsize('out/reel.mp4')<2e6: raise RuntimeError(f'bad video {d}s')
+            if not (19.5<=d<=29.5 if t.get('short') else 29.5<=d<=40.5) or os.path.getsize('out/reel.mp4')<2e6: raise RuntimeError(f'bad video {d}s')
             return sp,t,'out/reel.mp4',200
         except Exception as e:
             print('topic skipped:',sp.get('_'),clean(repr(e))[:300],flush=True)
@@ -235,7 +240,7 @@ def post_next():
     d,i=todo[0];ig=None
     try: ig=retry(ig_id)
     except Exception as e: print('instagram link not readable, Facebook only:',clean(e),flush=True)
-    sp,t,mp4,th=make(d,i);c=t['caption'];rec=dict(topic=sp['_'],at=now.isoformat(timespec='minutes'));err=[]
+    sp,t,mp4,th=make(d,i,True);c=t['caption'];rec=dict(topic=sp['_'],at=now.isoformat(timespec='minutes'));err=[]
     for name,fn in(('facebook',lambda:facebook(mp4,c)),('instagram',lambda:instagram(mp4,c,ig,th) if ig else None)):
         try: rec[name]=fn();print(name,rec[name],flush=True)
         except Waiting as e: rec['igwait']=str(e).split(',');rec['igat']=datetime.datetime.now(TZ).isoformat()
