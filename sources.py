@@ -54,7 +54,18 @@ football=lambda:table(GH+'martj42/international_results/master/results.csv')
 olympics=lambda:table(GH+'rgriff23/Olympic_history/master/data/athlete_events.csv')
 RTB=GH+'komed3/rtb-api/main/api/'
 @functools.lru_cache()
-def rich(): return json.loads(get(RTB+'list/rtb/latest'))
+def rich():
+    """today's list. The file called latest can be months old, so the newest dated one is used, and never one older than ten days"""
+    import datetime
+    d=datetime.date.today()
+    try: d=min(d,datetime.date.fromisoformat(get(RTB+'latest').decode().strip()[:10]))
+    except Exception: pass
+    for k in range(11):
+        r=subprocess.run(['curl','-sSgL','--compressed','--fail','-m','60','-A',UA,RTB+f'list/rtb/{d-datetime.timedelta(days=k)}'],capture_output=True)
+        if r.returncode==0 and r.stdout:
+            J=json.loads(r.stdout)
+            if J.get('list'): return J
+    raise RuntimeError('source down: no recent rich list')
 def rich_hist(u):
     o={}
     for l in get(RTB+f'profile/{u}/history').decode().splitlines():
