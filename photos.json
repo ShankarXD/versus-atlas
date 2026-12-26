@@ -6,10 +6,10 @@
 "page": "https://commons.wikimedia.org/wiki/File:Taj_Mahal_2018.jpg"
 },
 "Eiffel Tower": {
-"u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Eiffel_Tower_and_Pont_Alexandre_III_at_night.jpg/960px-Eiffel_Tower_and_Pont_Alexandre_III_at_night.jpg",
-"l": "CC BY 2.0",
-"by": "Getfunky Paris",
-"page": "https://commons.wikimedia.org/wiki/File:Eiffel_Tower_and_Pont_Alexandre_III_at_night.jpg"
+"u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Paris_vue_d%27ensemble_tour_Eiffel.jpg/960px-Paris_vue_d%27ensemble_tour_Eiffel.jpg",
+"l": "CC BY 3.0",
+"by": "Taxiarchos228, cropped and modified by Poke2001",
+"page": "https://commons.wikimedia.org/wiki/File:Paris_vue_d%27ensemble_tour_Eiffel.jpg"
 },
 "Burj Khalifa": {
 "u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Burj_Khalifa_Image.jpg/960px-Burj_Khalifa_Image.jpg",
@@ -266,7 +266,7 @@
 "Los Angeles": {
 "u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Los_Angeles_Skyline_telephoto.jpg/960px-Los_Angeles_Skyline_telephoto.jpg",
 "l": "CC BY 3.0",
-"by": "BDS2006 (talk)",
+"by": "BDS2006",
 "page": "https://commons.wikimedia.org/wiki/File:Los_Angeles_Skyline_telephoto.jpg"
 },
 "Ice cream": {
@@ -274,5 +274,17 @@
 "l": "CC0",
 "by": "Missvain",
 "page": "https://commons.wikimedia.org/wiki/File:Dark_chocolate_chip_ice_cream_cone_-_August_2025_-_Sarah_Stierch_(cropped).jpg"
+},
+"Great Pyramid of Giza": {
+"u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/The_Great_Pyramid_of_Giza_%28Pyramid_of_Cheops_or_Khufu%29_%2814797814994%29.jpg/960px-The_Great_Pyramid_of_Giza_%28Pyramid_of_Cheops_or_Khufu%29_%2814797814994%29.jpg",
+"l": "CC BY 2.0",
+"by": "Jorge Láscar from Melbourne, Australia",
+"page": "https://commons.wikimedia.org/wiki/File:The_Great_Pyramid_of_Giza_(Pyramid_of_Cheops_or_Khufu)_(14797814994).jpg"
+},
+"Paris": {
+"u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/La_D%C3%A9fense_skyline_from_Eiffel_Tower.jpg/960px-La_D%C3%A9fense_skyline_from_Eiffel_Tower.jpg",
+"l": "CC BY 4.0",
+"by": "Gugalcrom123",
+"page": "https://commons.wikimedia.org/wiki/File:La_D%C3%A9fense_skyline_from_Eiffel_Tower.jpg"
 }
 }

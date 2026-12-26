@@ -532,11 +532,15 @@ ASK=['Who did you think would win? Comment below 💬','Is your country on the l
 AVS=['Pick a side: {a} or {b}? 👇','{a} or {b}? Comment your pick 💬','Were you team {a} or team {b}?','Did {w} deserve it? Tell us below 👇']
 TAG=dict(population='#population #demographics',life='#life #health #worldfacts',money='#money #economy #wealth',trade='#trade #economy #business',industry='#industry #manufacturing',food='#food #farming #foodfacts',work='#work #jobs #economy',military='#military #defense #army',travel='#travel #tourism #travelfacts',tech='#technology #tech #innovation',nature='#nature #planet #environment',pollution='#pollution #climate #environment',energy='#energy #power #electricity',education='#education #school #students',society='#society #world',space='#space #satellite #science',animals='#animals #wildlife #animalfacts #nature',people='#networth #billionaire #rich #forbes',places='#geography #travel #amazingplaces',football='#football #soccer #worldcup #footballfacts',olympics='#olympics #sports #medals #athletes',battle='#versus #countrycomparison #geography',fame='#popculture #famous',sport='#sports #athletes')
 credit=lambda t:'Photos: '+', '.join(t['credits'])+', via Wikimedia Commons\n' if t.get('credits') else ''
+def label(s):
+    s=s.capitalize().replace('gdp','GDP').replace('Gdp','GDP').replace('co2','CO2')
+    for w in('Wikipedia','World Cup','November','December','January','February','March','April','May','June','July','August','September','October'): s=re.sub(rf'\b{w}\b',w,s,flags=re.I)
+    return s
 def words(t,sp):
     r=random.Random(sp['s']*7919);vs='vs' in t;tt=t['title'].title().replace('Vs','vs').replace("'S","'s").replace('Usa','USA').replace('Uk ','UK ').replace('Gdp','GDP').replace('Co₂','CO2').replace('Uae','UAE')
     if vs:
         a,b=[x['n'] for x in t['vs']];sa=sum(x['a']>x['b'] for x in t['rounds']);sb=sum(x['b']>x['a'] for x in t['rounds']);w=a if sa>sb else b if sb>sa else 'nobody'
-        T=lambda x:x if len(x)<4 else x.title();l1=f"{tt}: {len(t['rounds'])} rounds, one winner 🥊";l2='Rounds: '+', '.join(x['t'].capitalize().replace('gdp','GDP') for x in t['rounds'])+'.';ask=r.choice(AVS).format(a=T(a),b=T(b),w=T(w));tags=['#'+re.sub(r'\W','',T(a)),'#'+re.sub(r'\W','',T(b)),'#versus']
+        T=lambda x:x if len(x)<4 else x.title();l1=f"{tt}: {len(t['rounds'])} rounds, one winner 🥊";l2='Rounds: '+', '.join(label(x['t']) for x in t['rounds'])+'.';ask=r.choice(AVS).format(a=T(a),b=T(b),w=T(w));tags=['#'+re.sub(r'\W','',T(a)),'#'+re.sub(r'\W','',T(b)),'#versus']
     else:
         l1=f"{tt} {t['sub'].title().replace('G20','G20')} 📊";y=t.get('times');l2=(f"Real numbers, year by year, from {y[0]} to {y[-1]}." if y and not t.get('months') else f"The race from {y[0]//12} to {y[-1]//12}." if y else 'Watch the numbers climb until the top 3 step up.');ask=r.choice(ASK);tags=['#top10','#ranking']+(['#'+re.sub(r'\W','',x['n'].title()) for x in t['items'][:3]] if r.random()<.6 else ['#datavisualization','#didyouknow'])
     tags+=TAG.get(t['cat'],'').split()+r.sample(['#facts','#comparison','#data','#stats','#learn','#world','#didyouknow'],3)
@@ -547,17 +551,17 @@ def words(t,sp):
 def proper(s):
     s=' '.join(w if w in('USA','UAE','UK','USSR','GDP','CO2','CO₂','DR') else w.lower() if w in('OF','THE','AND','IN','ON','AT','PER','FROM','VS') and i else w.capitalize() if not re.search(r"[-/.]",w) else w.title() for i,w in enumerate(s.split()));return s.replace('Co₂','CO2')
 def value(v):
-    v=re.sub(r'\bKG\b','kg',re.sub(r'\bTWH\b','TWh',re.sub(r'\bMT\b','Mt',re.sub(r'\bKM\b','km',v))));return re.sub(r'\b(TRILLION|BILLION|MILLION|MEDALS|YEARS|DAYS|PEOPLE|HOURS|KIDS|BABIES)\b',lambda m:m[0].lower(),v)
+    v=re.sub(r'\bKG\b','kg',re.sub(r'\bTWH\b','TWh',re.sub(r'\bMT\b','Mt',re.sub(r'\bKM\b','km',v))));return re.sub(r'\b(TRILLION|BILLION|MILLION|MEDALS|GOLDS|MONTHS|GOALS|WINS|GAMES|YEARS|DAYS|PEOPLE|HOURS|KIDS|BABIES|TONNES|LITRES)\b',lambda m:m[0].lower(),v)
 def card(t,rows,sp):
     """the description under a result card, written from the figures on it"""
-    r=random.Random(sp['s']*104729);sub=t['sub'].lower().replace('g20','G20')
+    r=random.Random(sp['s']*104729);sub=t['sub'].lower().replace('g20','G20').replace('fame battle: wikipedia','fame battle, by Wikipedia').replace('wikipedia','Wikipedia')
     for w in('africa','asia','europe','latin america','america','oceania','world cup','olympics','middle east','china','usa','uk','india','south africa'): sub=re.sub(rf'\b{w}\b',w.title() if w not in('usa','uk') else w.upper(),sub)
     if 'vs' in t:
         a,b=[proper(x['n']) for x in t['vs']];sa=sum(x['a']>x['b'] for x in t['rounds']);sb=sum(x['b']>x['a'] for x in t['rounds']);n=len(rows)
         head=f"{a} {sa} – {sb} {b}. Final score of the {sub}." if sa!=sb else f"{a} {sa} – {sb} {b}. It ends in a draw."
         gap=max(((max(x['a'],x['b'])/min(x['a'],x['b']),x) for x in t['rounds'] if min(x['a'],x['b'])>0),key=lambda z:z[0],default=None);desc=''
         if gap and gap[0]>=1.5: x=gap[1];k=gap[0];desc=f"The widest gap was in {x['t'].lower().replace('gdp','GDP')}: {a if x['a']>x['b'] else b} is {k:.0f} times ahead." if k>=10 else f"The widest gap was in {x['t'].lower().replace('gdp','GDP')}, with {a if x['a']>x['b'] else b} {k:.1f} times ahead."
-        table='\n'.join(f"{q[0].capitalize().replace('gdp','GDP').replace('Gdp','GDP').replace('co2','CO2')}: {value(q[1])} vs {value(q[2])}" for q in rows);ask=r.choice([f'Was {a} or {b} your pick?','Which round surprised you?','Is that a fair result?','Who should the winner face next?' if sa!=sb else 'Who deserved to win it?'])
+        table='\n'.join(f"{label(q[0])}: {value(q[1])} vs {value(q[2])}" for q in rows);ask=r.choice([f'Was {a} or {b} your pick?','Which round surprised you?','Is that a fair result?','Who should the winner face next?' if sa!=sb else 'Who deserved to win it?'])
         tags=['#'+re.sub(r'\W','',a),'#'+re.sub(r'\W','',b),'#versus']
     else:
         it=sorted(t['items'],key=lambda d:-d['v'][-1])[:10];N=[proper(q[0]) for q in rows];y=t.get('times');yr=lambda v:v//12 if t.get('months') else v;a,b=it[0]['v'][-1],it[1]['v'][-1];title=proper(t['title'])

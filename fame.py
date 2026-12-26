@@ -45,6 +45,7 @@ def look(g,x):
     if g in('foot','cric','nba'): o.update(card='kit',no=NO.get(x[0]))
     elif g in('sing','act','bolly','kpop','star','hist','fight','wwe','ten','f1'): o['card']='star'
     elif x[1] in PH: o.update(ph=PH[x[1]]['u'],by=PH[x[1]]['by'],lic=PH[x[1]]['l'])
+    elif g in('city','sight','land'): o=dict(cc=x[2] or None)      # no free photo: the flag
     return o
 def end():
     d=datetime.date.today();return (d.year*12+d.month-1)-(1 if d.day>=3 else 2)      # last complete month
