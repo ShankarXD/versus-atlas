@@ -2,7 +2,7 @@
 python3 narr.py <id>   needs out/<id>.json, out/<id>.tl.json, out/<id>.wav"""
 import json,os,random,re,subprocess,sys,urllib.request
 import numpy as np,soundfile as sf
-import speech
+import speech,numcheck
 ID=sys.argv[1];T=json.load(open(f'out/{ID}.json'));TL=json.load(open(f'out/{ID}.tl.json'));B=60/TL['bpm'];END=TL['end']*B;R=random.Random(T['seed']);K=T['template'];SR=44100
 UN={'MT':'million tonnes','KG':'kilos','TWH':'terawatt hours','GWH':'gigawatt hours','KM':'kilometres','KM/H':'kilometres an hour','G':'grams','T':'tonnes','M':'metres','CM':'centimetres','SQ KM':'square kilometres','KM²':'square kilometres','%':'percent','YRS':'years'}
 up=lambda s:s[:1].upper()+s[1:]
@@ -59,10 +59,9 @@ else:
         slot(g1+.3,fin-.5,f'number one: {N[0]} with {V[0]}. {fx[0]}. Build up for a second, then the name.',f'And number one... {N[0]}! {V[0]}.')
         slot(fin+.3,TL['end']-.8,'the list of places four to ten appears now. '+('Tell people to find their own country on the list, and ask where it is.' if all(x.get('cc') and not x.get('person') for x in it) else 'Ask who on the list is placed too low.'),'Now find yours on the list.' if all(x.get('cc') and not x.get('person') for x in it) else 'So who is way too low here?')
 for s in S: s['max']=max(4,int(s['room']*(2.25 if K=='versus' else 2.6)))
-nums=lambda s:set(re.sub(r'[,]','',x).rstrip('.') for x in re.findall(r'\d[\d,.]*',s))
 def script():
     if not speech.KEY: return None
-    p=f"""You are the voice of a fast comparison video: "{T['title']} {T['sub']}". You talk like a quick, funny friend who cannot believe these numbers, never like an advert or a news reader. Short spoken sentences, contractions, small reactions like "wait", "no way", "okay". Vary how each line starts. Round long numbers the way people say them only if the result is still true ("almost 60 million"), or keep them exact. Never say "round one", "round two" or read out the score each time: react to the number itself, compare the two in a funny or vivid way, and make each line a different shape. Tease the loser kindly. Never suggest cheating, rigging or crime, and never insult a person or a country. Use only the facts given: no other numbers, no reasons or explanations that are not given.
+    p=f"""You are the voice of a fast comparison video: "{T['title']} {T['sub']}". You talk like a quick, funny friend who cannot believe these numbers, never like an advert or a news reader. Short spoken sentences, contractions, small reactions like "wait", "no way", "okay". Vary how each line starts. Round long numbers the way people say them only if the result is still true ("almost 60 million"), or keep them exact. Never say "round one", "round two" or read out the score each time: react to the number itself, compare the two in a funny or vivid way, and make each line a different shape. Tease the loser kindly. Never suggest cheating, rigging or crime, and never insult a person or a country. Use only the facts given: every figure must be one of these, said correctly (381,530 is "three hundred eighty-one thousand", never "thirty-eight"), no sums of your own, no other numbers, no reasons or explanations that are not given.
 
 Write one line for each moment. Never go over the word limit.
 """+'\n'.join(f"{i+1}. (at most {s['max']} words) {s['facts']}" for i,s in enumerate(S))+'\n\nAnswer only with JSON: {"lines": ["...", ...]} with exactly '+str(len(S))+' lines. Plain words only: no emojis, no hashtags, no stage directions.'
@@ -78,8 +77,8 @@ Write one line for each moment. Never go over the word limit.
         if len(L)!=len(S): continue
         out=[];bad=0
         for l,s in zip(L,S):
-            l=re.sub(r'\s+',' ',re.sub(r'[*_#"“”]','',str(l)).replace('—',', ').replace('–',', ').replace('’',"'")).strip();known=nums(s['facts']+' '+T['title']+' '+T['sub'])
-            ok=len(l.split())<=s['max']+2 and all(n in known or any(k.split('.')[0]==n.split('.')[0] or(len(n)<=3 and k.startswith(n[:2])) for k in known) for n in nums(l) if n not in('1','2','3','10','100'))
+            l=re.sub(r'\s+',' ',re.sub(r'[*_#"“”]','',str(l)).replace('—',', ').replace('–',', ').replace('’',"'")).strip();facts=s['facts']+' '+T['title']+' '+T['sub']
+            ok=len(l.split())<=s['max']+2 and numcheck.true(l,facts)
             bad+=not ok;out.append(l if ok else s['fb'])
         print('  script',m[7:],'replaced',bad,'of',len(L))
         if best is None or bad<best[0]: best=(bad,out)
