@@ -29,10 +29,25 @@ def listen(x):
     from faster_whisper import WhisperModel
     from scipy.signal import resample_poly
     W[0]=W[0] or WhisperModel('small.en',device='cpu',compute_type='int8');s,_=W[0].transcribe(resample_poly(x,2,3).astype(np.float32),word_timestamps=True,beam_size=3,condition_on_previous_text=False,vad_filter=False);return[(w.word.strip(),w.start,w.end) for q in s for w in q.words]
+NW=set('one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand million billion trillion'.split())
+def isnum(w): p=[q for q in re.split(r'[^a-z0-9]+',w.lower()) if q];return bool(p) and all(q in NW or q[0].isdigit() for q in p)
+def groups(L):
+    """[(text, first, last)]: a figure is one item whether it is said in words or written in digits"""
+    o=[];i=0
+    while i<len(L):
+        j=i+1
+        if isnum(L[i][1]):
+            while j<len(L) and L[j][0]==L[i][0] and isnum(L[j][1]) and not re.search(r'[.,!?;:]$',L[j-1][1]): j+=1
+            o.append(('#',i,j))
+        else: o.append((norm(L[i][1]),i,j))
+        i=j
+    return o
 def align(turns,heard,n):
-    T=[(i,w) for i,t in enumerate(turns) for w in clean(t['text']).split()];a=[norm(w) for _,w in T];b=[norm(h[0]) for h in heard];t=[None]*len(T);ok=0
-    for q in difflib.SequenceMatcher(None,a,b,autojunk=False).get_matching_blocks():
-        for k in range(q.size): t[q.a+k]=[heard[q.b+k][1],heard[q.b+k][2]];ok+=1
+    T=[(i,w) for i,t in enumerate(turns) for w in clean(t['text']).split()];A=groups(T);H=groups([(0,h[0]) for h in heard]);t=[None]*len(T);ok=0
+    for q in difflib.SequenceMatcher(None,[x[0] for x in A],[x[0] for x in H],autojunk=False).get_matching_blocks():
+        for k in range(q.size):
+            _,i,j=A[q.a+k];_,x,y=H[q.b+k];s,e=heard[x][1],heard[y-1][2];ok+=j-i
+            for z in range(i,j): t[z]=[s+(e-s)*(z-i)/(j-i),s+(e-s)*(z-i+1)/(j-i)]
     i=0
     while i<len(t): # words heard differently get an even share of the gap they sit in
         if t[i] is None:
@@ -49,6 +64,7 @@ def align(turns,heard,n):
 clean=lambda s:re.sub(r'\s+',' ',re.sub(r'<[^>]*>','',s)).strip()
 def speak(turns,voices,direction='',need=.8):
     if not KEY: return None
+    best=(0,None);tries=0
     for go in range(2):
         for m in MODELS:
             if REST.get(m,0)>time.time(): continue
@@ -60,5 +76,7 @@ def speak(turns,voices,direction='',need=.8):
             if len(x)<SR*.4 or np.abs(x).max()<.01: print('  voice',m,'silent');continue
             w,ok=align(turns,listen(x),len(x));print('  voice',m,f'{len(x)/SR:.1f}s, words matched {ok:.0%}',flush=True)
             if ok>=need: return x/np.abs(x).max()*.85,w
+            tries+=1;best=max(best,(ok,(x/np.abs(x).max()*.85,w)),key=lambda q:q[0])
+            if tries>=3: return best[1] if best[0]>=need-.12 else None # the free voices are few a day: never burn them on one reel
         time.sleep(30)
     return None
