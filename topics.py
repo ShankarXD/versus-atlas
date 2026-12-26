@@ -541,25 +541,28 @@ def label(s):
     s=s.capitalize().replace('gdp','GDP').replace('Gdp','GDP').replace('co2','CO2')
     for w in('Wikipedia','World Cup','November','December','January','February','March','April','May','June','July','August','September','October'): s=re.sub(rf'\b{w}\b',w,s,flags=re.I)
     return s
+MON='january|february|march|april|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|oct|nov|dec'
+def subl(s): return re.sub(rf'\b(usa|oecd|big macs?|{MON})\b',lambda m:m[0].upper() if m[0].lower() in('usa','oecd') else m[0].title(),label(s),flags=re.I)
 def words(t,sp):
-    r=random.Random(sp['s']*7919);vs='vs' in t;tt=t['title'].title().replace('Vs','vs').replace("'S","'s").replace('Usa','USA').replace('Uk ','UK ').replace('Gdp','GDP').replace('Co₂','CO2').replace('Uae','UAE')
+    r=random.Random(sp['s']*7919);vs='vs' in t;tt=t['title'].title().replace('Vs','vs').replace("'S","'s").replace('Usa','USA').replace('Uk ','UK ').replace('Gdp','GDP').replace('Co₂','CO2').replace('Uae','UAE').replace('Tv ','TV ').replace('Oecd','OECD').replace('Tiktok','TikTok').replace('Youtube','YouTube')
     if vs:
         a,b=[x['n'] for x in t['vs']];sa=sum(x['a']>x['b'] for x in t['rounds']);sb=sum(x['b']>x['a'] for x in t['rounds']);w=a if sa>sb else b if sb>sa else 'nobody'
         T=lambda x:x if len(x)<4 else x.title();l1=f"{tt}: {len(t['rounds'])} rounds, one winner 🥊";l2='Rounds: '+', '.join(label(x['t']) for x in t['rounds'])+'.';ask=r.choice(AVS).format(a=T(a),b=T(b),w=T(w));tags=['#'+re.sub(r'\W','',T(a)),'#'+re.sub(r'\W','',T(b)),'#versus']
     else:
-        l1=f"{tt} {t['sub'].title().replace('G20','G20')} 📊";y=t.get('times');l2=(f"Real numbers, year by year, from {y[0]} to {y[-1]}." if y and not t.get('months') else f"The race from {y[0]//12} to {y[-1]//12}." if y else 'Watch the numbers climb until the top 3 step up.');ask=r.choice(ASK);tags=['#top10','#ranking']+(['#'+re.sub(r'\W','',x['n'].title()) for x in t['items'][:3]] if r.random()<.6 else ['#datavisualization','#didyouknow'])
+        l1=f"{tt}{', '+(lambda s:s[0].lower()+s[1:] if s[:4]!='OECD' else s)(subl(t['sub'])) if sp['k'] in TR.GO and sp['k']!='iv' else ' '+t['sub'].title()} 📊";y=t.get('times');l2=(f"Real numbers, year by year, from {y[0]} to {y[-1]}." if y and not t.get('months') else f"The race from {y[0]//12} to {y[-1]//12}." if y else 'Watch the numbers climb until the top 3 step up.');ask=r.choice(ASK);tags=['#top10','#ranking']+(['#'+re.sub(r'\W','',x['n'].title()) for x in t['items'][:3]] if r.random()<.6 else ['#datavisualization','#didyouknow'])
     tags+=TAG.get(t['cat'],'').split()+r.sample(['#facts','#comparison','#data','#stats','#learn','#world','#didyouknow'],3)
     tags=list(dict.fromkeys(x for x in tags if len(x)>2))[:11]
     hs=t.get('hooksay','');hs=(hs[:1].upper()+hs[1:]+'.') if hs else r.choice(HVS if vs else HOOK)
     for x in(t['vs'] if vs else t['items']): hs=hs.replace(x['n'],proper(x['n']))
     return dict(text=f"{hs}\n\n{l1}\n{l2}\n\n{ask}\n\n📌 Source: {t['source']}\n{credit(t)}New battles every day on Versus Atlas.",tags=' '.join(tags[:6]),title=tt[:90])
 def proper(s):
-    s=' '.join(w if w in('USA','UAE','UK','USSR','GDP','CO2','CO₂','DR') else w.lower() if w in('OF','THE','AND','IN','ON','AT','PER','FROM','VS') and i else w.capitalize() if not re.search(r"[-/.]",w) else w.title() for i,w in enumerate(s.split()));return s.replace('Co₂','CO2')
+    s=' '.join(w if w in('US','USA','UAE','UK','USSR','TV','SSC','RS','TT','EB','CTR','BTR','RUF','BTS','TSMC','ICBC','NBA','NFL','NHL','MLB','GTA','PS2','PS4','XL','CVS','JD.COM','GDP','CO2','CO₂','DR') else w.lower() if w in('OF','THE','AND','IN','ON','AT','PER','FROM','VS') and i else w.capitalize() if not re.search(r"[-/.]",w) else w.title() for i,w in enumerate(s.split()));return s.replace('Co₂','CO2')
 def value(v):
-    v=re.sub(r'\bKG\b','kg',re.sub(r'\bTWH\b','TWh',re.sub(r'\bMT\b','Mt',re.sub(r'\bKM\b','km',v))));return re.sub(r'\b(TRILLION|BILLION|MILLION|MEDALS|GOLDS|MONTHS|GOALS|WINS|GAMES|YEARS|DAYS|PEOPLE|HOURS|KIDS|BABIES|TONNES|LITRES)\b',lambda m:m[0].lower(),v)
+    v=re.sub(r'\bKG\b','kg',re.sub(r'\bTWH\b','TWh',re.sub(r'\bMT\b','Mt',re.sub(r'\bKM\b','km',v))));return re.sub(r'\b(TRILLION|BILLION|MILLION|MEDALS|GOLDS|MONTHS|GOALS|WINS|GAMES|YEARS|DAYS|PEOPLE|HOURS|KIDS|BABIES|TONNES|LITRES|[A-Z]{4,})\b',lambda m:m[0].lower(),v).replace('km/H','km/h')
 def card(t,rows,sp):
     """the description under a result card, written from the figures on it"""
     r=random.Random(sp['s']*104729);sub=t['sub'].lower().replace('g20','G20').replace('fame battle: wikipedia','fame battle, by Wikipedia').replace('wikipedia','Wikipedia')
+    sub=re.sub(r'\b(january|february|march|april|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|oct|nov|dec|big macs?|instagram|tiktok|youtube|spotify|oecd)\b',lambda m:m[0].upper() if m[0]=='oecd' else m[0].title().replace('Tiktok','TikTok').replace('Youtube','YouTube'),sub)
     for w in('africa','asia','europe','latin america','america','oceania','world cup','olympics','middle east','china','usa','uk','india','south africa'): sub=re.sub(rf'\b{w}\b',w.title() if w not in('usa','uk') else w.upper(),sub)
     if 'vs' in t:
         a,b=[proper(x['n']) for x in t['vs']];sa=sum(x['a']>x['b'] for x in t['rounds']);sb=sum(x['b']>x['a'] for x in t['rounds']);n=len(rows)
@@ -570,7 +573,7 @@ def card(t,rows,sp):
         tags=['#'+re.sub(r'\W','',a),'#'+re.sub(r'\W','',b),'#versus']
     else:
         it=sorted(t['items'],key=lambda d:-d['v'][-1])[:10];N=[proper(q[0]) for q in rows];y=t.get('times');yr=lambda v:v//12 if t.get('months') else v;a,b=it[0]['v'][-1],it[1]['v'][-1];title=proper(t['title'])
-        head=f"{title}{',' if sub=='animal ranking' else ''} {sub}{f', {yr(y[0])}–{yr(y[-1])}' if y and t['cat'] in('olympics','football') else f', {yr(y[-1])}' if y else ''}: the full result.";d=[]
+        head=f"{title}{',' if sub=='animal ranking' or sp['k'] in TR.GO and sp['k']!='iv' else ''} {sub}{f', {yr(y[0])}–{yr(y[-1])}' if y and t['cat'] in('olympics','football') else f', {yr(y[-1])}' if y and sp['k']!='iv' else ''}: the full result.";d=[]
         if b>0: d.append(f"{N[0]} finishes first with {value(rows[0][1])}, "+(f"{a/b:.0f} times the figure of {N[1]} in second." if a/b>=10 else f"{a/b:.1f} times the figure of {N[1]} in second." if a/b>=1.5 else f"{(a/b-1)*100:.0f}% ahead of {N[1]}." if a/b>=1.01 else f"with {N[1]} almost level."))
         if t.get('additive'):
             s=sum(x['v'][-1] for x in it)
