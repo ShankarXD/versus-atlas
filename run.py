@@ -103,8 +103,10 @@ def make(day,slot):
     while True:
         sp=cand.pop()
         try:
-            t=T.topic(sp);json.dump(t,open('out/reel.json','w'),ensure_ascii=False);subprocess.run(['node','render.mjs','reel'],check=True,timeout=2400)
+            t=T.topic(sp);json.dump(t,open('out/reel.json','w'),ensure_ascii=False);subprocess.run(['node','render.mjs','reel'],check=True,timeout=3600)
             d=float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0','out/reel.mp4'],capture_output=True,text=True).stdout)
+            q=json.loads(subprocess.run(['ffprobe','-v','error','-select_streams','v','-show_entries','stream=width,height,avg_frame_rate','-of','json','out/reel.mp4'],capture_output=True,text=True).stdout)['streams'][0];a,b=map(int,q['avg_frame_rate'].split('/'));print('film',q['width'],'x',q['height'],round(a/b,2),'fps',round(d,1),'s',round(os.path.getsize('out/reel.mp4')/1e6),'MB',flush=True)
+            if (q['width'],q['height'])!=(1080,1920) or abs(a/b-60)>.5: raise RuntimeError(f'wrong format {q}')
             if not 29.5<=d<=40.5 or os.path.getsize('out/reel.mp4')<2e6: raise RuntimeError(f'bad video {d}s')
             return sp,t,'out/reel.mp4',200
         except Exception as e:

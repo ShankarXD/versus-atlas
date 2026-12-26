@@ -1,7 +1,7 @@
 import * as T from 'three';import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import {geoEquirectangular,geoPath,geoCentroid} from 'd3-geo';import {feature} from 'topojson-client';
 export {T,RoundedBoxGeometry};
-export const W=1080,H=1920,FPS=30,J=async u=>(await fetch(u)).json();
+export const W=1080,H=1920,FPS=60,J=async u=>(await fetch(u)).json();
 export const topic=await J('out/'+new URLSearchParams(location.search).get('t')+'.json');
 export const BPM=[122,128,134,138][topic.seed%4],B=60/BPM;
 export const o=document.getElementById('o'),x=o.getContext('2d');
