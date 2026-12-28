@@ -62,12 +62,12 @@ window.draw=f=>{const t=f/FPS,bt=t/B;sky.material.uniforms.t.value=t;fl.forEach(
  const cs=bs+2,cy=yS(cs),cz=zS(cs);let v=0;const mid=r=>{const L=[0,1,2,3].filter(i=>alive(i,r));return L.reduce((s,i)=>s+LX[i],0)/L.length},mx=r<0?0:mix(mid(r),mid(r+1),q>12.5?1:0);
  if(bt<NAM){const k=bt/NAM;cam([mix(-2.6,2.2,k),yS(bs)+mix(1.0+6.2*SL,2.6+13.5*SL,ss(k)),zS(bs)+mix(6.2,13.5,ss(k))],[0,yS(bs)+1.35,zS(bs)],42,sh,f);v=.55}
  else if(bt<R0){const i=Math.min(3,Math.floor(bt-NAM)),u=(bt-NAM)%1,p=A[i].g.position,k=eo(u*2.2);cam([p.x+mix(2.4*(i%2?-1:1),.5*(i%2?-1:1),k),p.y+.95+SL*mix(7,3.7,k),p.z+mix(7,3.7,k)],[p.x,p.y+1.35,p.z],40,.02+(1-k)*.12,f)}
- else if(r>=0&&q<8.6){const k=q/8.6,m=(r+topic.seed)%3;if(m==0)cam([mx+mix(3.2,-3.2,ss(k)),cy+2.1+12.6*SL,cz+12.6],[mx,cy+.9,cz-.3],38,sh+.03,f);if(m==1){const a=mix(-.75,.45,ss(k));cam([mx+Math.sin(a)*12.4,cy+2+Math.max(0,Math.cos(a)*12.8*SL),cz+Math.cos(a)*12.8],[mx,cy+.95,cz-.2],38,sh+.03,f)}if(m==2)cam([mx+mix(-1,2,k),cy+mix(7.5,1.7+13*SL,ss(k)),cz+mix(9,13,ss(k))],[mx,cy+.9,cz-.3],40,sh+.03,f);v=.3}
+ else if(r>=0&&q<8.6){const k=q/8.6,m=(r+topic.seed)%3;if(m==0)cam([mx+mix(3.2,-3.2,ss(k)),cy+2.1+12.6*SL,cz+12.6],[mx,cy+1.75,cz-.3],38,sh+.03,f);if(m==1){const a=mix(-.75,.45,ss(k));cam([mx+Math.sin(a)*12.4,cy+2+Math.max(0,Math.cos(a)*12.8*SL),cz+Math.cos(a)*12.8],[mx,cy+1.8,cz-.2],38,sh+.03,f)}if(m==2)cam([mx+mix(-1,2,k),cy+mix(7.5,1.7+13*SL,ss(k)),cz+mix(9,13,ss(k))],[mx,cy+1.75,cz-.3],40,sh+.03,f);v=.3}
  else if(r>=0&&q<9.4){const l=A[OUT[r]].g.position,k=eo((q-8.6)/.5);cam([l.x+mix(1.4,.35,k),l.y+1.3+SL*mix(8,3.6,k),l.z+mix(8,3.6,k)],[l.x,l.y+1.5,l.z],38,.02,f)}
  else if(r>=0&&q<11){const k=(q-9.4)/1.6,p=K.g.position;cam([mix(-1.2,.6,k),TOPY+mix(1.2,1.75,k),TOPZ+mix(-.2,1.6,k)],[0,TOPY+2.05,TOPZ+6],mix(36,30,k),.015+.05*cl((q-10.6)*3),f)}
  else if(r>=0&&q<12.45){const l=A[OUT[r]],s=bs+extra(OUT[r],R0+r*RL+11.9),sl=q<11.9?0:cl((q-11.9)*2);cam([HX(OUT[r])+8.4,yS(s)+1.9,zS(s)+.1-1.2*sl],[HX(OUT[r]),yS(s)+2,zS(s)+.1-1.4*sl],40,sh,f)}
  else if(r>=0&&q<14.5){const l=A[OUT[r]].g.position,k=cl((q-12.45)/2);cam([l.x+mix(3.5,6,k),l.y-mix(1.2,4.5,k),l.z+mix(6,17,k)],[l.x,l.y+1,l.z],44,sh*.5,f);v=.75*(1-k)}
- else if(r>=0){const k=q-14.5;cam([mx,cy+2+12.6*SL,cz+12.6],[mx,cy+.9,cz-.3],38,.02,f);v=.4}
+ else if(r>=0){const k=q-14.5;cam([mx,cy+2+12.6*SL,cz+12.6],[mx,cy+1.75,cz-.3],38,.02,f);v=.4}
  else if(bt<CR+3.4){const p=A[WIN].g.position,k=(bt-CR)/3.4;cam([p.x+mix(-3,1.5,k),p.y+mix(4.4,2.3,k),p.z-mix(5.6,6.4,k)],[p.x,p.y+1.5,p.z+3],44,.03,f);v=.5}
  else if(bt<CR+5){const k=(bt-CR-3.4)/1.6;cam([mix(5.4,4.7,k),TOPY+1.75,TOPZ+3.35],[0,TOPY+1.55,TOPZ+3.35],mix(36,31,k),0,f)}
  else if(bt<HITC){const k=(bt-CR-5)/2;cam([mix(3.4,2.2,k),TOPY+mix(1.4,2.1,k),TOPZ-mix(2.4,2,k)],[0,TOPY+2,TOPZ+3.3],38,.03*k,f)}

@@ -41,7 +41,7 @@ elif K=='pens':
     slot(.3,q['r0']-.2,f'{a} against {b}, a penalty shootout of their records. The bigger number scores, the smaller one misses, and a goat is the goalkeeper. Say both names and make people pick a side. Do not say who wins.',f'{a} or {b}? Five kicks. Pick now.')
     for i,x in enumerate(RD):
         w=0 if x['a']>x['b'] else 1;sc[w]+=1;z=q['r0']+i*q['rl']
-        slot(z+.5,z+q['rl']-.4,f"kick {i+1}, {low(x['t'])}: {a} {F(x['a'],x['fmt'])}, {b} {F(x['b'],x['fmt'])}. {[a,b][w]} scores, {[b,a][w]} misses.{' It is now '+str(sc[0])+' to '+str(sc[1])+'.' if i==3 else ''} Say what is compared.",f"{low(x['t']).capitalize()}: {F(x['a'],x['fmt'])} against {F(x['b'],x['fmt'])}. {[a,b][w]} scores.")
+        slot(z+.5,z+q['rl']-.4,f"kick {i+1}, {low(x['t'])}: {a} {F(x['a'],x['fmt'])}, {b} {F(x['b'],x['fmt'])}. {[a,b][w]} scores, {[b,a][w]} misses.{' It is now '+str(sc[0])+' to '+str(sc[1])+'.' if i==3 else ''} Say what is compared, then react like a mate watching penalties: tease the one who missed, or the goat. One number is enough, and never the pattern 'X has A while Y has B'.",f"{low(x['t']).capitalize()}: {F(x['a'],x['fmt'])} against {F(x['b'],x['fmt'])}. {[a,b][w]} scores.")
     W=0 if sc[0]>sc[1] else 1
     slot(q['win']+.2,q['fin']-.3,f'final result: {[a,b][W]} wins the shootout {max(sc)} to {min(sc)} and lifts the cup. The big reveal.',f'{[a,b][W]} wins it, {max(sc)} to {min(sc)}!')
     slot(q['fin']+.3,TL['end']-1.2,f"ask the question on screen in your own words: {' '.join(T['ask']).lower()}",low(' '.join(T['ask'])).capitalize())
