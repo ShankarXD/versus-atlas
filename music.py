@@ -50,6 +50,26 @@ for a,z in rolls:
 for a in TL['big']: put(FX,a,boom(3),1.25);put(M,a,brass([mid(roots[0]+x) for x in(0,12,15,19)],4*B),.9)
 for a in TL['hits']: put(FX,a,boom(.9),.55)
 for a in TL['passes']: w=tt(.34);put(FX,a-.2,filt(R.normal(size=len(w)),[900,5200],'band')*np.sin(np.pi*w/.34)**2,.38)
+# ---------- things that happen on screen
+def env(x,a,d): n=len(x);e=np.minimum(1,np.arange(n)/(a*SR+1))*np.exp(-np.maximum(0,np.arange(n)/SR-a)*d);return x*e
+def crowd(d=2.6):
+    t=tt(d);x=sum(filt(R.normal(size=len(t)),[f*.8,f*1.25],'band')*g for f,g in((420,1),(780,.9),(1350,.55),(2300,.25)));w=np.convolve(R.normal(size=len(t)//400+2),np.ones(5)/5,'same');w=np.interp(np.arange(len(t)),np.arange(len(w))*400,w);return x*(1+.35*w)*np.minimum(1,t*7)*np.exp(-np.maximum(0,t-.5)*1.5)*1.5
+def bleat(d=.62,f0=430):
+    t=tt(d);vib=1+.055*np.sign(np.sin(2*np.pi*17*t))*.6+.05*np.sin(2*np.pi*17*t);f=f0*(1.06-.22*t/d)*vib;p=np.cumsum(f)/SR;s=(p%1-.5)+.5*((2*p)%1-.5);y=filt(s,[620,980],'band')*1.6+filt(s,[1500,2300],'band')*1.2+filt(s,[2700,3300],'band')*.5;return y*(.72+.28*np.sin(2*np.pi*17*t))*np.minimum(1,t*40)*np.minimum(1,(d-t)*14)*1.5
+def fx_(k):
+    if k=='kick': t=tt(.22);return np.tanh(3*np.sin(2*np.pi*(70*t+4*(1-np.exp(-t*60))))*np.exp(-t*20))+.5*filt(R.normal(size=len(t)),[1200,5000],'band')*np.exp(-t*90)
+    if k=='bonk': t=tt(.75);return np.tanh(2.6*np.sin(2*np.pi*(95*t+7*(1-np.exp(-t*30))))*np.exp(-t*9))+.8*np.sin(2*np.pi*(620*t+26*np.sin(2*np.pi*9*t)*np.exp(-t*3)/9))*np.exp(-t*7)+.45*filt(R.normal(size=len(t)),[700,3500],'band')*np.exp(-t*45)
+    if k=='post': t=tt(.9);return sum(np.sin(2*np.pi*f*t)*g for f,g in((523,1),(1387,.7),(2710,.45),(4110,.25)))*np.exp(-t*6)*.7
+    if k=='glove': t=tt(.16);return filt(R.normal(size=len(t)),[300,2600],'band')*np.exp(-t*34)*1.8
+    if k=='net': t=tt(.5);return filt(R.normal(size=len(t)),[2500,8500],'band')*np.exp(-t*9)*np.minimum(1,t*50)*.8
+    if k=='whoosh': t=tt(.55);return filt(R.normal(size=len(t)),[600,4200],'band')*np.sin(np.pi*t/.55)**2*1.1
+    if k=='slam': t=tt(.8);return boom(.8)*1.1
+    if k=='twinkle': t=tt(.9);return sum(np.where(t>i*.07,np.sin(2*np.pi*f*t)*np.exp(-np.maximum(0,t-i*.07)*7),0) for i,f in enumerate((1568,2093,2637,3136)))*.35
+    if k=='whistle': t=tt(.75);return np.sin(2*np.pi*(2350*t+1.6*np.sin(2*np.pi*32*t)))*np.minimum(1,t*60)*np.minimum(1,(.75-t)*30)*(.75+.25*np.sin(2*np.pi*32*t))*.45
+    if k=='crowd': return crowd()
+    if k=='bleat': return bleat(f0=390+R.random()*110)
+SX=np.zeros(n)
+for a,k in TL.get('fx',[]): put(SX,max(0,a),fx_(k),dict(crowd=.42,bleat=.75,whistle=.6,bonk=1.15,kick=1.05,post=.8).get(k,.8))
 put(M,end-2,brass([mid(roots[0]+x) for x in(0,12,19)],2*B),1);put(FX,end-2,boom(1.2),1)
 x=D*.8+M*duck*.75+FX*.7*np.maximum(duck,.5);d=int(.16*SR);e=np.stack([x,x],1);e[d:,0]+=M[:-d]*.13;e[2*d:,1]+=M[:-2*d]*.13
-e=np.tanh(e*.8);f=int(.35*SR);e[-f:]*=np.linspace(1,0,f)[:,None];e*=.84/np.abs(e).max();wavfile.write(sys.argv[2],SR,(e*32767).astype(np.int16))
+e+=SX[:,None]*1.05;e=np.tanh(e*.8);f=int(.35*SR);e[-f:]*=np.linspace(1,0,f)[:,None];e*=.84/np.abs(e).max();wavfile.write(sys.argv[2],SR,(e*32767).astype(np.int16))

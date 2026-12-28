@@ -134,7 +134,7 @@ def card_due(now):
     if not o or f'{o[0]}-{o[1]}' in state.get('cards',{}): return None
     used={x.get('topic') for x in state.get('cards',{}).values()}
     for k,rec in reversed(list(state['posted'].items())):
-        if rec.get('topic') and rec.get('at') and rec['topic'] not in used and rec.get('facebook'):
+        if rec.get('topic') and not rec['topic'].startswith('GOAT RACE') and rec.get('at') and rec['topic'] not in used and rec.get('facebook'):
             age=now-datetime.datetime.fromisoformat(rec['at'])
             if datetime.timedelta(minutes=55)<=age<=datetime.timedelta(days=2): return o+(rec['topic'],)
     return None

@@ -151,6 +151,7 @@ PAL='#ff3b3b #ff9a2e #3d7bff #16b364 #ffd21f #b05cff #0fb5c9 #ff5d8f #a6d822 #7f
 nm=lambda i:SHORT.get(S.countries()[i]['n'],S.countries()[i]['n'].upper())
 def sig(v,n=5): return 0 if not v else round(v,max(0,n-1-int(math.floor(math.log10(abs(v))))))
 def F(v,f):
+    if f=='r': return f'{v:.2f}'
     a=abs(v);cur='$' if f[0]=='$' else ''
     if f[0]=='%': return f'{v:.1f}%'
     u=f[1:].strip() if f[0] in'un' else '';sp='' if u.startswith('/') else ' '
@@ -298,6 +299,8 @@ def build(sp):
         row=next(r for r in OW if r[0]==sp['i']);i=sp['i']
         d=S.owid(EN,i[2:]) if i[:2]=='E:' else S.owid(CO,i[2:]) if i[:2]=='C:' else S.owid(GR%i,None)
         return by_country(d,row,sp['r'],'Our World in Data',sd)
+    if k in('gr','so'):
+        import legends as LG;return LG.GO[k](sp,sd,sys.modules[__name__])
     if k in TR.GO: return TR.GO[k](sp,sd,sys.modules[__name__])
     if k=='wv':
         g=FA.group(sp['g']);W={x[0]:x for x in g['who']};P=[W[sp['a']],W[sp['b']]];D=[FA.reads(x[1]) for x in P];e=FA.end();M=sorted(set(D[0])&set(D[1]));R=[]
@@ -497,7 +500,7 @@ def pools(rnd):
         for z in({}, {'x':'F'}): P['sp'].append((rnd.random(),dict(k='oa',p=q,**z)))
     for v in P.values(): v.sort(key=lambda x:x[0])
     return {k:[x[1] for x in v] for k,v in P.items()}
-VSK={'c2','f2','a2','p2','wv','jv'};CTRY={'wb','ow','bc','or','fr'}
+VSK={'so','c2','f2','a2','p2','wv','jv'};CTRY={'wb','ow','bc','or','fr'}
 def plan(seed=2027,days=365,check=True):
     rnd=random.Random(seed);P=pools(rnd);good=collections.defaultdict(list);seen=set();bad=0
     need=dict(gc=45,wb=640,ow=300,mil=70,c2=190,f2=130,a2=230,ar=110,p2=180,pr=170,gw=14,sp=250);n=0
@@ -535,7 +538,7 @@ HOOK=['Did you guess #1? 👀','Pause at the podium… were you right?','The end
 HVS=['Call the winner before round 1 👀','Closer than you think 😳','It flips in the last rounds 🔥','Round by round, number by number 🥊','Your pick vs the data. Who wins?','Do not skip to the end 🤐','Most people pick the wrong side 🤯','Sound on for this one 🔊','One round changes everything ⚡','Pick a side now. No switching 😤']
 ASK=['Who did you think would win? Comment below 💬','Is your country on the list? Tell us where you are watching from 🌍','What should we race next? Best idea gets made 👇','What place did you expect your favourite to finish in?','Drop your top 3 guess in the comments ✍️','Which result surprised you most?','Agree with this ranking? Let us know 👇','What would you add to this list?']
 AVS=['Pick a side: {a} or {b}? 👇','{a} or {b}? Comment your pick 💬','Were you team {a} or team {b}?','Did {w} deserve it? Tell us below 👇']
-TAG=dict(population='#population #demographics',life='#life #health #worldfacts',money='#money #economy #wealth',trade='#trade #economy #business',industry='#industry #manufacturing',food='#food #farming #foodfacts',work='#work #jobs #economy',military='#military #defense #army',travel='#travel #tourism #travelfacts',tech='#technology #tech #innovation',nature='#nature #planet #environment',pollution='#pollution #climate #environment',energy='#energy #power #electricity',education='#education #school #students',society='#society #world',space='#space #satellite #science',animals='#animals #wildlife #animalfacts #nature',people='#networth #billionaire #rich #forbes',places='#geography #travel #amazingplaces',football='#football #soccer #worldcup #footballfacts',olympics='#olympics #sports #medals #athletes',battle='#versus #countrycomparison #geography',fame='#popculture #famous',sport='#sports #athletes',jobs='#jobs #salary #career #money',film='#movies #cinema #boxoffice',game='#gaming #videogames #gamer',social='#socialmedia #youtube #viral',music='#music #spotify #songs')
+TAG=dict(legends='#football #soccer #footballlegends',population='#population #demographics',life='#life #health #worldfacts',money='#money #economy #wealth',trade='#trade #economy #business',industry='#industry #manufacturing',food='#food #farming #foodfacts',work='#work #jobs #economy',military='#military #defense #army',travel='#travel #tourism #travelfacts',tech='#technology #tech #innovation',nature='#nature #planet #environment',pollution='#pollution #climate #environment',energy='#energy #power #electricity',education='#education #school #students',society='#society #world',space='#space #satellite #science',animals='#animals #wildlife #animalfacts #nature',people='#networth #billionaire #rich #forbes',places='#geography #travel #amazingplaces',football='#football #soccer #worldcup #footballfacts',olympics='#olympics #sports #medals #athletes',battle='#versus #countrycomparison #geography',fame='#popculture #famous',sport='#sports #athletes',jobs='#jobs #salary #career #money',film='#movies #cinema #boxoffice',game='#gaming #videogames #gamer',social='#socialmedia #youtube #viral',music='#music #spotify #songs')
 credit=lambda t:(t['note']+'\n' if t.get('note') else '')+('Photos: '+', '.join(t['credits'])+', via Wikimedia Commons\n' if t.get('credits') else '')
 def label(s):
     s=s.capitalize().replace('gdp','GDP').replace('Gdp','GDP').replace('co2','CO2')
@@ -590,6 +593,7 @@ def card(t,rows,sp):
 def topic(sp):
     t=build(sp)
     if not t: raise ValueError('not enough live data')
+    if t.get('cap'): t.update(hookline='',hooksay=' '.join(t['hook']),credits=[],short=False,template=sp['t'],theme=sp['th'],seed=sp['s'],caption=t['cap']);return t
     if 'vs' in t:
         if sp.get('sh') and len(t['rounds'])>5: # short reel: five rounds, the closest-looking duplicate goes
             i=next((i for i,x in enumerate(t['rounds']) if x['t'] in('NET WORTH A YEAR AGO','VIEWS IN 12 MONTHS','CLEAN SHEETS','BABY WEIGHT')),len(t['rounds'])-1);t['rounds'].pop(i)

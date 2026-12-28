@@ -26,7 +26,26 @@ title=low(T['title']);sub=low(T['sub']);S=[];HK=T.get('hooksay','');M=TL.get('m'
 HK=' '.join(w.capitalize() if w.isupper() and w not in KEEP and len(w)>1 else w for w in HK.split())
 if 'WIKIPEDIA' in T['sub']: sub=sub.replace('wikipedia','Wikipedia')
 def slot(at,end,facts,fb): S.append(dict(at=round(at*B,2),room=round((end-at)*B,2),facts=facts,fb=fb))
-if K=='versus':
+if K=='goat':
+    N=[name(p['n']) for p in T['pl']];RD=T['rounds'];q=M;alive=[0,1,2,3];W=N[T['win']];h=[name(' '.join(T['hook']))]
+    slot(.3,q['names']+3.6,f"four football legends race up a mountain of stairs to a crown: {', '.join(N)}. After every test the one with the lowest number gets headbutted off the mountain by the goat king. Open with a bold short line that makes people pick one. On screen it says: {' '.join(T['hook']).lower()}. Do not say who wins.",f'Four legends, one crown. Pick yours, because the goat is not friendly.')
+    for r,x in enumerate(RD):
+        b=q['r0']+r*q['rl'];o=T['out'][r]
+        slot(b+.5,b+8.3,f"test {r+1}: {low(x['t'])}. {'. '.join(f'{N[i]} {F(x["v"][i],x["fmt"])}' for i in alive)}. Say what the test is and react to the highest number only. Do not say who is last yet.",f"Test {['one','two','three'][r]}: {low(x['t'])}. {N[max(alive,key=lambda i:x['v'][i])]} is flying.")
+        slot(b+12.7,b+15.8,f"{N[o]} was last with {F(x['v'][o],x['fmt'])} and just got headbutted into the sky. One short funny goodbye, kind, with the name.",f"Bye bye, {N[o]}.");alive.remove(o)
+    slot(q['cr']+.3,q['win']-1.2,f'{W} is the only one left and walks up to the goat king. Tension: will the goat bow?',f'Only {W} is left. Will the king bow?')
+    slot(q['win']+.3,q['fin']-.3,f'the goat king gives {W} the crown. {W} is the winner of the race of today.',f"And the crown goes to {W}!")
+    slot(q['fin']+.3,TL['end']-1.3,f"ask the question on screen in your own words: {' '.join(T['ask']).lower()}",low(' '.join(T['ask'])).capitalize())
+elif K=='pens':
+    a,b=[name(p['n']) for p in T['pl']];RD=T['rounds'];q=M;sc=[0,0]
+    slot(.3,q['r0']-.2,f'{a} against {b}, a penalty shootout of their records. The bigger number scores, the smaller one misses, and a goat is the goalkeeper. Say both names and make people pick a side. Do not say who wins.',f'{a} or {b}? Five kicks. Pick now.')
+    for i,x in enumerate(RD):
+        w=0 if x['a']>x['b'] else 1;sc[w]+=1;z=q['r0']+i*q['rl']
+        slot(z+.5,z+q['rl']-.4,f"kick {i+1}, {low(x['t'])}: {a} {F(x['a'],x['fmt'])}, {b} {F(x['b'],x['fmt'])}. {[a,b][w]} scores, {[b,a][w]} misses.{' It is now '+str(sc[0])+' to '+str(sc[1])+'.' if i==3 else ''} Say what is compared.",f"{low(x['t']).capitalize()}: {F(x['a'],x['fmt'])} against {F(x['b'],x['fmt'])}. {[a,b][w]} scores.")
+    W=0 if sc[0]>sc[1] else 1
+    slot(q['win']+.2,q['fin']-.3,f'final result: {[a,b][W]} wins the shootout {max(sc)} to {min(sc)} and lifts the cup. The big reveal.',f'{[a,b][W]} wins it, {max(sc)} to {min(sc)}!')
+    slot(q['fin']+.3,TL['end']-1.2,f"ask the question on screen in your own words: {' '.join(T['ask']).lower()}",low(' '.join(T['ask'])).capitalize())
+elif K=='versus':
     a,b=[name(x['n']) for x in T['vs']];rd=T['rounds'];P=TL['passes'];L=P[1]-P[0] if len(P)>1 else 10;win=TL['big'][-1];sc=[0,0]
     slot(.3,P[0]+2.6,f'{a} against {b}, {len(rd)} rounds.{" It is about which one more people look up on Wikipedia." if "WIKIPEDIA" in T["sub"] else ""} Open with this true surprise: {HK}. Say both names, it is a fight. Do not say who wins.',f'{a} or {b}? {up(HK)}.')
     for i,r in enumerate(rd):
@@ -58,7 +77,7 @@ else:
         slot(p2,g1-.2,f'second place: {N[1]} with {V[1]}.',f'Second, {N[1]}, with {V[1]}.')
         slot(g1+.3,fin-.5,f'number one: {N[0]} with {V[0]}. {fx[0]}. Build up for a second, then the name.',f'And number one... {N[0]}! {V[0]}.')
         slot(fin+.3,TL['end']-.8,'the list of places four to ten appears now. '+('Tell people to find their own country on the list, and ask where it is.' if all(x.get('cc') and not x.get('person') for x in it) else 'Ask who on the list is placed too low.'),'Now find yours on the list.' if all(x.get('cc') and not x.get('person') for x in it) else 'So who is way too low here?')
-for s in S: s['max']=max(4,int(s['room']*(2.25 if K=='versus' else 2.6)))
+for s in S: s['max']=max(4,int(s['room']*(2.25 if K=='versus' else 2.7)))
 def script():
     if not speech.KEY: return None
     p=f"""You are the voice of a fast comparison video: "{T['title']} {T['sub']}". You talk like a quick, funny friend who cannot believe these numbers, never like an advert or a news reader. Short spoken sentences, contractions, small reactions like "wait", "no way", "okay". Vary how each line starts. Round long numbers the way people say them only if the result is still true ("almost 60 million"), or keep them exact. Never say "round one", "round two" or read out the score each time: react to the number itself, compare the two in a funny or vivid way, and make each line a different shape. The listener may not be looking at the screen, so every line must say in plain words what is being compared ("in average pay", "for how many people do it"): a line like "Pilot at two hundred thousand wins" is bad, "Average pay? Pilots clear almost a hundred grand more" is good when it is true. Speak about people, places and jobs the natural way, plural where a person would ("pilots", "dentists"). End with a question somebody would really want to answer. Tease the loser kindly. Never suggest cheating, rigging or crime, and never insult a person or a country. Use only the facts given: every figure must be one of these, said correctly (381,530 is "three hundred eighty-one thousand", never "thirty-eight"), no sums of your own, no other numbers, no reasons or explanations that are not given.

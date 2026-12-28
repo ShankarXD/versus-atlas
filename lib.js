@@ -45,9 +45,9 @@ export async function avatar(d){const [c,g]=cv(640,480);if(d.ph){const i=await l
   else g.drawImage(e,110,30,420,420)}else{const f=d.cc&&await flag(d.cc);if(f)g.drawImage(f,0,0,640,480);else{g.fillStyle=d.c;g.fillRect(0,0,640,480)}}return tex(c)}
 // ---- numbers
 const f0=topic.fmt||'n';
-export function long(v,f=f0){const a=Math.abs(v),cur=f[0]=='$'?'$':'';if(f[0]=='%')return v.toFixed(1)+'%';const u='un'.includes(f[0])?f.slice(1).trim():'',sp=u.startsWith('/')?'':' ';for(const [d,w] of [[1e12,'TRILLION'],[1e9,'BILLION'],[1e6,'MILLION']])if(a>=d)return cur+(v/d).toFixed(2)+' '+w+(u?sp+u:'');
+export function long(v,f=f0){if(f=='r')return v.toFixed(2);const a=Math.abs(v),cur=f[0]=='$'?'$':'';if(f[0]=='%')return v.toFixed(1)+'%';const u='un'.includes(f[0])?f.slice(1).trim():'',sp=u.startsWith('/')?'':' ';for(const [d,w] of [[1e12,'TRILLION'],[1e9,'BILLION'],[1e6,'MILLION']])if(a>=d)return cur+(v/d).toFixed(2)+' '+w+(u?sp+u:'');
  const t=a>=100||('n$'.includes(f[0])&&a>=10)||(f[0]=='n')?Math.round(v).toLocaleString('en-US'):a>=10?v.toFixed(1):v.toFixed(2).replace(/\.?0+$/,'')||'0';return cur+t+(u?sp+u:'')}
-export function tick(v,f=f0){const a=Math.abs(v),c=f[0]=='$'?'$':'';if(f[0]=='%')return v.toFixed(1)+'%';for(const [d,w] of [[1e12,'T'],[1e9,'B'],[1e6,'M']])if(a>=d)return c+(v/d).toFixed(a/d>=100?1:2)+w;return c+(a>=100||f[0]=='n'?Math.round(v).toLocaleString('en-US'):a>=10?v.toFixed(1):v.toFixed(2))}
+export function tick(v,f=f0){if(f=='r')return v.toFixed(2);const a=Math.abs(v),c=f[0]=='$'?'$':'';if(f[0]=='%')return v.toFixed(1)+'%';for(const [d,w] of [[1e12,'T'],[1e9,'B'],[1e6,'M']])if(a>=d)return c+(v/d).toFixed(a/d>=100?1:2)+w;return c+(a>=100||f[0]=='n'?Math.round(v).toLocaleString('en-US'):a>=10?v.toFixed(1):v.toFixed(2))}
 // ---- text
 export function text(s,X,y,px,fill,o={}){const f=p=>`${o.b?'700 ':''}${p}px ${o.b?'Barlow':'Anton'}`;x.font=f(px);x.textAlign=o.al||'center';const w=x.measureText(s).width;if(o.max&&w>o.max){px*=o.max/w;x.font=f(px)}x.lineJoin='round';if(o.st!==0){x.lineWidth=px*(o.st||.14);x.strokeStyle=o.sc||DK;x.strokeText(s,X,y)}x.fillStyle=fill;x.fillText(s,X,y);return px}
 export const pop=(q,X,Y,f)=>{if(q<=0)return;const s=q<1?1+.4*(1-q)**3:1,ga=x.globalAlpha;x.save();x.globalAlpha=ga*cl(q*4);x.translate(X,Y);x.scale(s,s);x.translate(-X,-Y);f();x.restore()};
