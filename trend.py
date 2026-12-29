@@ -193,7 +193,31 @@ soc|MOST-USED SOCIAL APPS|USERS EVERY MONTH|List of social platforms with at lea
 paint|MOST EXPENSIVE PAINTINGS|IN TODAY'S MONEY|List of most expensive paintings|Adjusted.*Name.*Artist|Name|Adjusted|1e6|$|fame|1f5bc-fe0f|tile|
 team|RICHEST SPORTS TEAMS|TEAM VALUE|Forbes list of the most valuable sports teams|Rank.*Team.*Value|Team|Value|1e9|$|sport|1f3df-fe0f|tile|
 nobel|MOST NOBEL PRIZES|BY COUNTRY|List of countries by Nobel laureates per capita|Country.*Number of Nobel|Country|Number of Nobel|1|n WINNERS|education|1f3c5|land|Country
-car|CARS THAT BROKE THE SPEED RECORD|TOP SPEED, ROAD CARS|List of fastest production cars|Make and model.*Top speed|Make and model|Top speed|1|u KM/H|tech|1f3ce-fe0f|tile|'''.split('\n')]
+car|CARS THAT BROKE THE SPEED RECORD|TOP SPEED, ROAD CARS|List of fastest production cars|Make and model.*Top speed|Make and model|Top speed|1|u KM/H|tech|1f3ce-fe0f|tile|
+nbapts|NBA ALL-TIME TOP SCORERS|CAREER POINTS|List of NBA career scoring leaders|Rank.*Player.*Total points.*Games|Player|Total points|1|n POINTS|usa|1f3c0|star|
+nbati|MOST NBA TITLES|CHAMPIONSHIPS WON|List of NBA champions|Team.*Wins.*Losses.*Apps|Team|Wins|1|n TITLES|usa|1f3c0|tile|
+sbw|MOST SUPER BOWL WINS|NFL TEAMS|List of Super Bowl champions|Franchise.*Wins.*Losses|Franchise|Wins|1|n WINS|usa|1f3c8|tile|
+nfltd|MOST NFL TOUCHDOWN PASSES|WHOLE CAREER|List of NFL career passing touchdowns leaders|Rank.*Player.*TDs|Player|TDs|1|n PASSES|usa|1f3c8|star|
+nflyd|MOST NFL PASSING YARDS|WHOLE CAREER|List of NFL career passing yards leaders|Rank.*Player.*Yds|Player|Yds|1|u YARDS|usa|1f3c8|star|
+mlbhr|MOST MLB HOME RUNS|WHOLE CAREER|List of Major League Baseball career home run leaders|Rank.*Player.*HR|Player|^HR|1|n HOME RUNS|usa|26be|star|
+wsw|MOST WORLD SERIES WINS|MLB TEAMS|List of World Series champions|Team.*Wins.*Losses.*Apps|Team|Wins|1|n WINS|usa|26be|tile|
+nflval|RICHEST NFL TEAMS|TEAM VALUE|Forbes list of the most valuable NFL teams|Rank.*Team.*State.*Value|Team|^Value|1|$|usa|1f3c8|tile|
+uni|RICHEST PRIVATE COLLEGES|MONEY IN THE BANK, USA|List of colleges and universities in the United States by endowment|Rank.*Institution.*State.*FY20|Institution|FY20|1e9|$|usa|1f393|tile|
+park|MOST VISITED NATIONAL PARKS|IN THE USA, PER YEAR|List of national parks of the United States|Name.*Recreation visitors|Name|Recreation visitors|1|n VISITORS|usa|1f3de-fe0f|tile|
+stad|BIGGEST STADIUMS IN THE USA|SEATS|List of U.S. stadiums by capacity|Stadium.*Capacity|Stadium|Capacity|1|n SEATS|usa|1f3df-fe0f|tile|
+bldg|TALLEST BUILDINGS IN THE USA|HEIGHT IN FEET|List of tallest buildings in the United States|Name.*Location.*Height ft.*Floors|Name|Height ft|1|u FEET|usa|1f3d9-fe0f|tile|
+ffl|BIGGEST FAST FOOD CHAINS|RESTAURANTS WORLDWIDE|List of the largest fast food restaurant chains|Rank.*Name.*Number of locations|Name|Number of locations|1|n LOCATIONS|usa|1f354|tile|
+contr|BIGGEST CONTRACTS IN SPORT|TOTAL VALUE|List of largest sports contracts|Name.*Organization.*Contract value|Name|Contract value|1|$|usa|270d-fe0f|star|
+tour|BIGGEST CONCERT TOURS EVER|IN TODAY'S MONEY|List of highest-grossing concert tours|Rank.*Adjusted gross.*Artist.*Tour title|Artist|Adjusted gross|1|$|music|1f3a4|star|
+cities|BIGGEST CITIES IN THE USA|PEOPLE TODAY|List of United States cities by population|Municipality.*ST.*estimate.*census|Municipality|estimate|1|n PEOPLE|usa|1f306|tile|
+usrich|RICHEST AMERICANS|NET WORTH|List of wealthiest Americans by net worth|Rank.*Name.*Net worth|Name|Net worth|1e9|$|money|1f4b5|star|
+uscomp|BIGGEST COMPANIES IN AMERICA|SALES PER YEAR|List of largest companies in the United States by revenue|Rank.*Name.*Revenue \\(USD millions|Name|Revenue \\(USD|1e6|$|money|1f3ec|tile|
+stpop|BIGGEST US STATES|BY PEOPLE|List of U.S. states and territories by population|State or territory.*Census population|State or territory|Census population|1|n PEOPLE|usa|1f5fd|state|
+stgdp|RICHEST US STATES|SIZE OF THE ECONOMY|List of U.S. states and territories by GDP|State or federal district.*Nominal GDP|State or federal|2025|1e6|$|usa|1f4b0|state|
+stinc|US STATES WHERE FAMILIES EARN MOST|TYPICAL HOUSEHOLD, PER YEAR|List of U.S. states and territories by income|States and D.C.*2023.*2022.*2021|States and D|2023|1|$|usa|1f3e1|state|
+stbil|US STATES WITH MOST BILLIONAIRES|PEOPLE|List of U.S. states by the number of billionaires|State.*Number of billionaires|State|Number of billionaires|1|n BILLIONAIRES|usa|1f911|state|
+stlife|US STATES WHERE PEOPLE LIVE LONGEST|LIFE EXPECTANCY|List of U.S. states and territories by life expectancy|state.*2022 / overall|state|2022 / overall|1|u YEARS|usa|2764-fe0f|state|
+starea|BIGGEST US STATES|BY LAND, SQUARE MILES|List of U.S. states and territories by area|State.*Land area / mi|State|Land area / mi|1|u SQ MI|usa|1f5fa-fe0f|state|'''.split('\n')]
 NAMES={'United States':'us','United States of America':'us','UK':'gb','England':'gb-eng','Scotland':'gb-sct','South Korea':'kr','North Korea':'kp','Russia':'ru','Vietnam':'vn','Taiwan':'tw','Hong Kong':'hk','Macau':'mo','Turkey':'tr','Iran':'ir','Syria':'sy','Czech Republic':'cz','Czechia':'cz','Ivory Coast':'ci','Palestine':'ps','Kosovo':'xk','Bolivia':'bo','Venezuela':'ve','Tanzania':'tz','Moldova':'md','Laos':'la','Brunei':'bn','Eswatini':'sz','Micronesia':'fm','Netherlands':'nl','Puerto Rico':'pr','Cape Verde':'cv','DR Congo':'cd','North Macedonia':'mk','Vatican City':'va','East Timor':'tl'}
 APT=dict(ATL='ATLANTA',DXB='DUBAI',HND='TOKYO HANEDA',DFW='DALLAS',PVG='SHANGHAI',ORD='CHICAGO',LHR='LONDON HEATHROW',IST='ISTANBUL',CAN='GUANGZHOU',DEN='DENVER',ICN='SEOUL',DEL='DELHI',LAX='LOS ANGELES',CDG='PARIS',SIN='SINGAPORE',AMS='AMSTERDAM',JFK='NEW YORK JFK',PEK='BEIJING',HKG='HONG KONG',FRA='FRANKFURT')
 SKIP=dict(insta=('INSTAGRAM','NIKE','NATIONAL GEOGRAPHIC','REAL MADRID','REAL MADRID CF','FC BARCELONA','BARCELONA','UEFA CHAMPIONS LEAGUE','NASA'),tiktok=('TIKTOK','FIFA WORLD CUP','ESPN','CAPCUT','NETFLIX','REAL MADRID'))
@@ -219,6 +243,7 @@ def tidy(s,kind):
     return s.upper().replace('’',"'").strip(' -–"“”')
 def look(kind,em,cc):
     if kind=='star': return dict(cc=cc,em=em,person=1,card='star')
+    if kind=='state': return dict(card='state')
     if kind=='land' and cc: return dict(cc=cc)
     return dict(cc=cc,em=em,card='tile')
 def wl(sp,sd,T0):
@@ -232,6 +257,10 @@ def wl(sp,sd,T0):
         n=' – '.join(re.sub(r'\s*\(.*','',tidy(r[i],idn)) for i in N) if idn=='route' else ' '.join(tidy(r[i],idn) for i in N);x=num(r[v]);z=None
         if c is not None: q=re.sub(r'\[.*|\(.*|[*†‡]','',r[c]).strip().lower();z=CC.get(q) or next((CC[a] for a in sorted(CC,key=len,reverse=True) if len(a)>3 and q.startswith(a)),None)
         if idn=='air': n=APT.get(r[col('Code')][:3],re.sub(r' (?:INTERNATIONAL )?AIRPORT.*','',tidy(r[col('^Airport')],idn)))
+        if kind=='state' and n.title().replace(' Of ',' of ') not in STATES: continue
+        if idn in('sbw','wsw'): n=tidy(r[N[0]].split('/')[-1],idn)
+        if idn=='uni': n=re.sub(r'THE TRUSTEES OF |^THE | UNIVERSITY.*|UNIVERSITY OF ','',n).replace('MASSACHUSETTS INSTITUTE','MIT').replace('PENNSYLVANIA','PENN')
+        if idn=='mlbhr': n=re.sub(r'\s*\(.*','',n)
         if n in SKIP.get(idn,()) or re.match(r'AS OF |\$?\d+ BILLION|\d{3} \d{3}',n): continue
         if n and x and n not in('WORLD','TOTAL') and x*float(k)>L.get(n,(0,))[0]: L[n]=(x*float(k),z)
     if kind=='land' and cy in('Country','Passport') and nc in('Country','Passport'):
@@ -319,4 +348,28 @@ def jv(sp,sd,T0):
     if len(R)<4: return None
     if a.get('LOW') and b.get('LOW') and a.get('TOP') and b.get('TOP'): R.append(dict(t='ROOM TO GROW: TOP VS LOWEST',a=round(a['TOP']/a['LOW'],2),b=round(b['TOP']/b['LOW'],2),fmt='u TIMES'))
     return dict(vs=[dict(n=n,em=JOBS[n][1]) for n in(sp['a'],sp['b'])],rounds=R,title=f"{sp['a']} VS {sp['b']}",sub='JOB BATTLE IN THE USA',source=f'US Bureau of Labor Statistics, {Y}',cat='jobs',emoji='1f4bc')
-GO=dict(wl=wl,tp=tp,iv=iv,bm=mac,jb=jb,jv=jv)
+# ---------- state against state
+STATES='Alabama,Alaska,Arizona,Arkansas,California,Colorado,Connecticut,Delaware,Florida,Georgia,Hawaii,Idaho,Illinois,Indiana,Iowa,Kansas,Kentucky,Louisiana,Maine,Maryland,Massachusetts,Michigan,Minnesota,Mississippi,Missouri,Montana,Nebraska,Nevada,New Hampshire,New Jersey,New Mexico,New York,North Carolina,North Dakota,Ohio,Oklahoma,Oregon,Pennsylvania,Rhode Island,South Carolina,South Dakota,Tennessee,Texas,Utah,Vermont,Virginia,Washington,West Virginia,Wisconsin,Wyoming'.split(',')
+SV=[p.split('/') for p in 'Texas/California Florida/New York Ohio/Michigan Texas/Florida California/New York North Carolina/South Carolina Georgia/Florida Pennsylvania/New Jersey Washington/Oregon Arizona/Nevada Illinois/Wisconsin Texas/Oklahoma Alabama/Georgia Virginia/Maryland Massachusetts/New York Colorado/Utah California/Florida Tennessee/Kentucky Michigan/Illinois Minnesota/Wisconsin Alaska/Texas Louisiana/Mississippi Missouri/Kansas Indiana/Ohio New York/New Jersey Tennessee/Georgia California/Washington Hawaii/Alaska Pennsylvania/Ohio Arizona/Texas Virginia/North Carolina Nevada/California Alabama/Mississippi Connecticut/Massachusetts Montana/Wyoming Iowa/Nebraska Maine/New Hampshire North Dakota/South Dakota Idaho/Utah Vermont/New Hampshire Arkansas/Missouri West Virginia/Virginia Delaware/Rhode Island New Mexico/Arizona Colorado/Texas Oregon/California'.replace(' Carolina','_Carolina').replace('New ','New_').replace('North ','North_').replace('South ','South_').replace('West ','West_').replace('Rhode ','Rhode_').split(' ')]
+SV=[[s.replace('_',' ') for s in p] for p in SV]
+SR=[('PEOPLE','stpop','n',1),('SIZE OF THE ECONOMY','stgdp','$',1e6),('TYPICAL HOUSEHOLD INCOME','stinc','$',1),('MINIMUM WAGE PER HOUR','stwage','c',1),('BILLIONAIRES','stbil','n',1),('LIFE EXPECTANCY','stlife','u YEARS',1),('LAND, SQUARE MILES','starea','n',1)]
+MW='stwage|HIGHEST MINIMUM WAGES IN THE USA|PER HOUR|Minimum wage in the United States|State.*Min. wage|State|Min. wage|1|$|usa|1fa99|state|'.split('|')
+def stcol(i):
+    _,_,_,page,head,nc,vc,k,*_=next(x for x in WL+[MW] if x[0]==i);t=next(t for t in WT.tables(page) if len(t['rows'])>=40 and re.search(head,' '.join(t['head'])));H=t['head'];a=next(j for j,h in enumerate(H) if re.search(nc,h));b=next(j for j,h in enumerate(H) if re.search(vc,h));o={}
+    for r in t['rows']:
+        n=re.sub(r'\s*\(.*|\[.*|[*†‡]','',r[a]).strip()
+        if n in STATES and num(r[b]): o.setdefault(n,num(r[b])*float(k))
+    return o
+def st(sp,sd,T0):
+    R=[];a,b=sp['a'],sp['b'];V={}
+    for t,i,f,_ in SR:
+        try: V[i]=stcol(i)
+        except Exception as e: print('state list',i,repr(e)[:80]);continue
+        if i=='stbil': V[i].setdefault(a,0);V[i].setdefault(b,0)
+        if a in V[i] and b in V[i] and V[i][a]!=V[i][b]: R.append(dict(t=t,a=V[i][a],b=V[i][b],fmt=f))
+    try: x,y=(round(V['stgdp'][s]/V['stpop'][s]) for s in(a,b));R.append(dict(t='ECONOMY PER PERSON',a=x,b=y,fmt='$'))
+    except Exception: pass
+    if len(R)<5: return None
+    r=__import__('random').Random(sd);must=[q for q in R if q['t'] in('PEOPLE','SIZE OF THE ECONOMY','TYPICAL HOUSEHOLD INCOME')];rest=[q for q in R if q not in must];r.shuffle(rest);w=sum(1 if q['a']>q['b'] else -1 for q in must);rest.sort(key=lambda q:0 if (q['a']>q['b'])!=(w>0) else 1);R=(must+rest)[:6] # the state that is behind gets its strong points shown too
+    return dict(vs=[dict(n=n.upper(),card='state') for n in(a,b)],rounds=R,title=f"{a.upper()} VS {b.upper()}",sub='STATE BATTLE',source=f"Wikipedia state lists (Census, BEA), {datetime.date.today():%b %Y}",cat='usa',emoji='1f5fd')
+GO=dict(st=st,wl=wl,tp=tp,iv=iv,bm=mac,jb=jb,jv=jv)

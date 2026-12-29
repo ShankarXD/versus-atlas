@@ -1,7 +1,7 @@
 """Which kinds of reels do people finish, share and watch? Read fresh from Facebook and Instagram each time and used only to choose the next topic.
 Nothing private is printed or stored: the numbers stay in memory."""
 import json,math,datetime,collections,random,urllib.parse
-KIND={'wb':'countries','ow':'countries','c2':'country battle','f2':'football','fr':'football','or':'olympics','oa':'olympics','a2':'animals','ar':'animals','p2':'money','pr':'money','ph':'money','bc':'money','wv':'fame battle','wr':'fame race','wt':'fame race','gc':'places','gw':'places','jb':'jobs','jv':'jobs','wl':'records','tp':'trending','iv':'money','bm':'countries','gr':'goat race','so':'stat shootout'}
+KIND={'wb':'countries','ow':'countries','c2':'country battle','f2':'football','fr':'football','or':'olympics','oa':'olympics','a2':'animals','ar':'animals','p2':'money','pr':'money','ph':'money','bc':'money','wv':'fame battle','wr':'fame race','wt':'fame race','gc':'places','gw':'places','jb':'jobs','jv':'jobs','wl':'records','tp':'trending','iv':'money','bm':'countries','gr':'goat race','so':'stat shootout','st':'usa'}
 def group(sp): return KIND.get(sp['k'],'other')+(' short' if sp.get('sh') else '')
 def scores(run,plan,now):
     q=urllib.parse.quote(run.TOK);by={x['_']:x for d in plan['days'] for x in d}|{x['_']:x for x in plan['reserve']};S=collections.defaultdict(list);bad=0
@@ -24,11 +24,13 @@ def scores(run,plan,now):
 def swap(run,plan,day,slot,now):
     """twice a day the planned topic changes places with the next one of the kind that does best, so nothing is lost or repeated"""
     W=run.state.setdefault('swap',{});key=f'{day}-{slot}'
-    if slot not in(4,6) or key in W: return
+    if slot not in(3,5) or key in W: return
     try: s=scores(run,plan,now)
     except Exception: s={}
     if len(s)<3: return
-    best=sorted(s,key=lambda g:-s[g]);r=random.Random(day*10+slot);want=best[0] if r.random()<.65 else best[1]
+    best=sorted((g for g in s if g not in('goat race','stat shootout','trending')),key=lambda g:-s[g]);
+    if len(best)<2: return
+    r=random.Random(day*10+slot);want=best[0] if r.random()<.65 else best[1]
     if s[want]<=0: return
     cur=W.get(key) or plan['days'][day-1][slot-1]['_']
     for d in range(day+1,min(len(plan['days']),day+90)):

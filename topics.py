@@ -152,6 +152,7 @@ nm=lambda i:SHORT.get(S.countries()[i]['n'],S.countries()[i]['n'].upper())
 def sig(v,n=5): return 0 if not v else round(v,max(0,n-1-int(math.floor(math.log10(abs(v))))))
 def F(v,f):
     if f=='r': return f'{v:.2f}'
+    if f=='c': return f'${v:,.2f}'
     a=abs(v);cur='$' if f[0]=='$' else ''
     if f[0]=='%': return f'{v:.1f}%'
     u=f[1:].strip() if f[0] in'un' else '';sp='' if u.startswith('/') else ' '
@@ -230,6 +231,11 @@ def hook(t,sp):
             if abs(w)<=2: return 'CLOSER THAN YOU THINK','this one is much closer than people think, and the lead changes'
             return f"LOOKED UP {n/1e6:.0f} MILLION TIMES",f"together they were looked up {n/1e6:.0f} million times, but one is far ahead"
         if k=='f2': n=int(Q['GOALS']['a']+Q['GOALS']['b']);return f'{n} GOALS. ONE BOSS.',f'{n} goals between these two so far'
+        if k=='st':
+            r=next((q for q in t['rounds'] if q['t']=='TYPICAL HOUSEHOLD INCOME'),None);w=[x['n'] for x in t['vs']]
+            o=[(' OR '.join(w)+'?',f"{' or '.join(proper(x) for x in w)}? Pick your state before the count starts")]
+            if r: i=0 if r['a']>r['b'] else 1;d=abs(r['a']-r['b']);o.append((f'FAMILIES HERE EARN ${d:,.0f} MORE',f'a typical family in one of these states earns {d:,.0f} dollars more every year'))
+            return o[sp['s']%len(o)]
         if k=='jv':
             m=Q['AVERAGE PAY'];g=max(m['a'],m['b'])/min(m['a'],m['b']);e=max(m['a'],m['b'])-min(m['a'],m['b'])
             return (f'${e:,.0f} APART EVERY YEAR',f'the pay gap between these two is {e:,.0f} dollars every single year') if g>=1.12 else ('ALMOST THE SAME PAY','these two earn almost the same, so which one would you pick')
@@ -500,7 +506,7 @@ def pools(rnd):
         for z in({}, {'x':'F'}): P['sp'].append((rnd.random(),dict(k='oa',p=q,**z)))
     for v in P.values(): v.sort(key=lambda x:x[0])
     return {k:[x[1] for x in v] for k,v in P.items()}
-VSK={'so','c2','f2','a2','p2','wv','jv'};CTRY={'wb','ow','bc','or','fr'}
+VSK={'so','st','c2','f2','a2','p2','wv','jv'};CTRY={'wb','ow','bc','or','fr'}
 def plan(seed=2027,days=365,check=True):
     rnd=random.Random(seed);P=pools(rnd);good=collections.defaultdict(list);seen=set();bad=0
     need=dict(gc=45,wb=640,ow=300,mil=70,c2=190,f2=130,a2=230,ar=110,p2=180,pr=170,gw=14,sp=250);n=0
@@ -538,7 +544,7 @@ HOOK=['Did you guess #1? 👀','Pause at the podium… were you right?','The end
 HVS=['Call the winner before round 1 👀','Closer than you think 😳','It flips in the last rounds 🔥','Round by round, number by number 🥊','Your pick vs the data. Who wins?','Do not skip to the end 🤐','Most people pick the wrong side 🤯','Sound on for this one 🔊','One round changes everything ⚡','Pick a side now. No switching 😤']
 ASK=['Who did you think would win? Comment below 💬','Is your country on the list? Tell us where you are watching from 🌍','What should we race next? Best idea gets made 👇','What place did you expect your favourite to finish in?','Drop your top 3 guess in the comments ✍️','Which result surprised you most?','Agree with this ranking? Let us know 👇','What would you add to this list?']
 AVS=['Pick a side: {a} or {b}? 👇','{a} or {b}? Comment your pick 💬','Were you team {a} or team {b}?','Did {w} deserve it? Tell us below 👇']
-TAG=dict(legends='#football #soccer #footballlegends',population='#population #demographics',life='#life #health #worldfacts',money='#money #economy #wealth',trade='#trade #economy #business',industry='#industry #manufacturing',food='#food #farming #foodfacts',work='#work #jobs #economy',military='#military #defense #army',travel='#travel #tourism #travelfacts',tech='#technology #tech #innovation',nature='#nature #planet #environment',pollution='#pollution #climate #environment',energy='#energy #power #electricity',education='#education #school #students',society='#society #world',space='#space #satellite #science',animals='#animals #wildlife #animalfacts #nature',people='#networth #billionaire #rich #forbes',places='#geography #travel #amazingplaces',football='#football #soccer #worldcup #footballfacts',olympics='#olympics #sports #medals #athletes',battle='#versus #countrycomparison #geography',fame='#popculture #famous',sport='#sports #athletes',jobs='#jobs #salary #career #money',film='#movies #cinema #boxoffice',game='#gaming #videogames #gamer',social='#socialmedia #youtube #viral',music='#music #spotify #songs')
+TAG=dict(usa='#usa #america #unitedstates',legends='#football #soccer #footballlegends',population='#population #demographics',life='#life #health #worldfacts',money='#money #economy #wealth',trade='#trade #economy #business',industry='#industry #manufacturing',food='#food #farming #foodfacts',work='#work #jobs #economy',military='#military #defense #army',travel='#travel #tourism #travelfacts',tech='#technology #tech #innovation',nature='#nature #planet #environment',pollution='#pollution #climate #environment',energy='#energy #power #electricity',education='#education #school #students',society='#society #world',space='#space #satellite #science',animals='#animals #wildlife #animalfacts #nature',people='#networth #billionaire #rich #forbes',places='#geography #travel #amazingplaces',football='#football #soccer #worldcup #footballfacts',olympics='#olympics #sports #medals #athletes',battle='#versus #countrycomparison #geography',fame='#popculture #famous',sport='#sports #athletes',jobs='#jobs #salary #career #money',film='#movies #cinema #boxoffice',game='#gaming #videogames #gamer',social='#socialmedia #youtube #viral',music='#music #spotify #songs')
 credit=lambda t:(t['note']+'\n' if t.get('note') else '')+('Photos: '+', '.join(t['credits'])+', via Wikimedia Commons\n' if t.get('credits') else '')
 def label(s):
     s=s.capitalize().replace('gdp','GDP').replace('Gdp','GDP').replace('co2','CO2')

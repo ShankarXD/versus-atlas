@@ -225,7 +225,7 @@ def main():
         if PAGE and TOK:
             try: ig_settle()
             except Exception as e: print('instagram catch-up',clean(e)[:200],flush=True)
-        n=len(due(datetime.datetime.now(TZ))) if state['start'] else 6;n+=bool(state['start'] and card_due(datetime.datetime.now(TZ)));go=int(bool(PAGE and TOK and n));print('due',n,'ready',bool(PAGE and TOK));open(os.environ.get('GITHUB_OUTPUT','/dev/null'),'a').write(f'go={go}\n');return
+        n=len(due(datetime.datetime.now(TZ))) if state['start'] else CFG['per_day'];n+=bool(state['start'] and card_due(datetime.datetime.now(TZ)));go=int(bool(PAGE and TOK and n));print('due',n,'ready',bool(PAGE and TOK));open(os.environ.get('GITHUB_OUTPUT','/dev/null'),'a').write(f'go={go}\n');return
     if not(PAGE and TOK): print('Waiting for FB_PAGE_ID and FB_PAGE_TOKEN secrets.');return
     if '--now' in sys.argv: # one planned reel straight away, outside the timetable
         a=sys.argv[sys.argv.index('--now')+1:];k=(int(a[0]),int(a[1]))
