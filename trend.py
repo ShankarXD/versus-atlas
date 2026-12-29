@@ -369,6 +369,8 @@ def st(sp,sd,T0):
         if a in V[i] and b in V[i] and V[i][a]!=V[i][b]: R.append(dict(t=t,a=V[i][a],b=V[i][b],fmt=f))
     try: x,y=(round(V['stgdp'][s]/V['stpop'][s]) for s in(a,b));R.append(dict(t='ECONOMY PER PERSON',a=x,b=y,fmt='$'))
     except Exception: pass
+    try: x,y=(round(V['starea'][s]*640/V['stpop'][s],2) for s in(a,b));x!=y and R.append(dict(t='ACRES OF LAND PER PERSON',a=x,b=y,fmt='r'))
+    except Exception: pass
     if len(R)<5: return None
     r=__import__('random').Random(sd);must=[q for q in R if q['t'] in('PEOPLE','SIZE OF THE ECONOMY','TYPICAL HOUSEHOLD INCOME')];rest=[q for q in R if q not in must];r.shuffle(rest);w=sum(1 if q['a']>q['b'] else -1 for q in must);rest.sort(key=lambda q:0 if (q['a']>q['b'])!=(w>0) else 1);R=(must+rest)[:6] # the state that is behind gets its strong points shown too
     return dict(vs=[dict(n=n.upper(),card='state') for n in(a,b)],rounds=R,title=f"{a.upper()} VS {b.upper()}",sub='STATE BATTLE',source=f"Wikipedia state lists (Census, BEA), {datetime.date.today():%b %Y}",cat='usa',emoji='1f5fd')

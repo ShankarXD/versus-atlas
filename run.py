@@ -52,13 +52,27 @@ class Waiting(Exception):
 def ig_status(m): return call('GET',f"{API}/{m}?fields=status_code,status&access_token={urllib.parse.quote(TOK)}",t=60)
 def ig_publish(ig,m): return retry(lambda:call('POST',f'{API}/{ig}/media_publish',dict(creation_id=m,access_token=TOK))['id'])
 def instagram(mp4,c,ig,thumb):
-    """Instagram sometimes hangs on an upload. So a second and third copy are sent after a while, the first one ready is published, and the others are left to expire."""
-    size=os.path.getsize(mp4);M=[];last=''
-    def up():
+    """Instagram sometimes hangs on an upload. So a second and third copy are sent after a while, each made or sent another way; the first one ready is published, the others are left to expire."""
+    M=[];last='';base=['ffmpeg','-y','-v','error','-i',mp4];end=['-c:a','aac','-b:a','128k','-ar','48000','-use_editlist','0','-movflags','+faststart']
+    def file(n):
+        f='out/ig0.mp4' if n==0 else 'out/ig1.mp4'
+        try:
+            if not os.path.exists(f) or os.path.getmtime(f)<os.path.getmtime(mp4): subprocess.run(base+(['-c:v','copy'] if n==0 else ['-c:v','libx264','-preset','medium','-crf','21','-maxrate','8M','-bufsize','16M','-profile:v','high','-level','4.2','-pix_fmt','yuv420p','-bf','2','-g','120','-flags','+cgop'])+end+[f],check=True,timeout=1500)
+            return f
+        except Exception as e: print('  instagram copy as it is:',clean(e)[:120],flush=True);return mp4
+    def link(f):
+        m=call('POST',f'{API}/{ig}/media',dict(media_type='REELS',is_ai_generated='true',video_url=public(f,'reel.mp4'),caption=(c['text']+'\n\n'+' '.join(c['tags'].split()[:5]))[:2150],share_to_feed='true',thumb_offset=thumb,access_token=TOK));return m['id']
+    def up(mp4):
+        size=os.path.getsize(mp4)
         m=call('POST',f'{API}/{ig}/media',dict(media_type='REELS',is_ai_generated='true',upload_type='resumable',caption=(c['text']+'\n\n'+' '.join(c['tags'].split()[:5]))[:2150],share_to_feed='true',thumb_offset=thumb,access_token=TOK))
         call('POST',m.get('uri') or f"https://rupload.facebook.com/ig-api-upload/{CFG['graph_version']}/{m['id']}",headers=[f'Authorization: OAuth {TOK}','offset: 0',f'file_size: {size}','Content-Type: application/octet-stream'],file=mp4);return m['id']
     for n in range(3):
-        M.append(retry(up));print('  instagram copy',n+1,'sent',flush=True)
+        f=file(n)
+        try: M.append(link(f) if n==2 else retry(lambda:up(f)))
+        except Exception as e:
+            if n<2: raise
+            print('  instagram by link',clean(e)[:200],flush=True);M.append(retry(lambda:up(f)))
+        print('  instagram copy',n+1,'sent',round(os.path.getsize(f)/1e6),'MB',flush=True)
         for _ in range(24):
             time.sleep(10)
             for m in list(M):
@@ -97,13 +111,14 @@ def save(msg):
         if subprocess.run(['git','push','-q']).returncode==0: return
         subprocess.run(['git','pull','-q','--rebase'])
     raise SystemExit('could not save state; stopping so nothing is posted twice')
-def make(day,slot,live=False):
+def make(day,slot,live=False,name=None):
     import topics as T
     P=json.load(open('plan.json'))
     if live:
         import learn;learn.swap(sys.modules[__name__],P,day,slot,datetime.datetime.now(TZ))
     sp=P['days'][(day-1)%len(P['days'])][slot-1];nm=state.get('swap',{}).get(f'{day}-{slot}')
-    if nm: sp=next((x for d in P['days'] for x in d if x['_']==nm),sp)
+    nm=name or nm
+    if nm: sp=next((x for d in [*P['days'],P['reserve']] for x in d if x['_']==nm),sp)
     cand=[sp];pathlib.Path('out').mkdir(exist_ok=True)
     while True:
         sp=cand.pop()
@@ -118,6 +133,21 @@ def make(day,slot,live=False):
             print('topic skipped:',sp.get('_'),clean(repr(e))[:300],flush=True)
             if state['reserve']>=len(P['reserve']): raise
             cand.append(P['reserve'][state['reserve']]);state['reserve']+=1
+def ig_missing(now):
+    """a reel of the last day that Instagram never finished: it gets one fresh try, when nothing else is due"""
+    for k,rec in reversed(list(state['posted'].items())):
+        if rec.get('facebook') and not rec.get('instagram') and rec.get('at') and not rec.get('igagain') and datetime.timedelta(hours=3)<=now-datetime.datetime.fromisoformat(rec['at'])<=datetime.timedelta(hours=26): return k
+def ig_again():
+    k=ig_missing(datetime.datetime.now(TZ))
+    if not k: return
+    rec=state['posted'][k];rec['igagain']=1;save(f'{k}: one more try on Instagram');ig=ig_id()
+    if not ig: return
+    sp,t,mp4,th=make(*map(int,k.split('-')),name=rec['topic'])
+    if sp['_']!=rec['topic']: return
+    try: rec['instagram']=instagram(mp4,t['caption'],ig,th);rec.pop('igwait',None);print('instagram, second try',rec['instagram'],flush=True)
+    except Waiting as e: rec['igwait']=rec.get('igwait',[])+str(e).split(',');rec['igat']=datetime.datetime.now(TZ).isoformat()
+    except Exception as e: print('instagram second try',clean(e)[:300],flush=True)
+    save(f'{k} on Instagram')
 def due(now):
     d=(now.date()-datetime.date.fromisoformat(state['start'])).days+1;o=[]
     for i,h in enumerate(CFG['slots'][:CFG['per_day']],1):
@@ -160,10 +190,10 @@ def fb_photo(jpg,c):
             if 'bad reply' in str(e): return 'reply lost',p
             if n==2: raise
             time.sleep(20*(n+1))
-def public(jpg):
+def public(jpg,name='card.jpg'):
     """Instagram only takes a picture from a web address: put it alone on the media branch"""
     g=lambda *a,i=None:subprocess.run(['git',*a],input=i,capture_output=True,text=True,check=True).stdout.strip()
-    b=g('hash-object','-w',jpg);t=g('mktree',i=f'100644 blob {b}\tcard.jpg\n');k=g('-c','user.name=versus-atlas-bot','-c','user.email=bot@users.noreply.github.com','commit-tree',t,'-m','card for Instagram');g('push','-q','-f','origin',f'{k}:refs/heads/media');return f"https://raw.githubusercontent.com/{os.environ['GITHUB_REPOSITORY']}/{k}/card.jpg"
+    b=g('hash-object','-w',jpg);t=g('mktree',i=f'100644 blob {b}\t{name}\n');k=g('-c','user.name=versus-atlas-bot','-c','user.email=bot@users.noreply.github.com','commit-tree',t,'-m','file for Instagram');g('push','-q','-f','origin',f'{k}:refs/heads/media');return f"https://raw.githubusercontent.com/{os.environ['GITHUB_REPOSITORY']}/{k}/{name}"
 def ig_photo(jpg,c,ig,fb):
     urls=[]
     try: urls.append(public(jpg))
@@ -213,7 +243,7 @@ def main():
         if rec.get('instagram'): raise SystemExit('already on Instagram')
         ig=ig_id()
         if not ig: ig_report();raise SystemExit('Instagram is not reachable with this key yet')
-        sp,t,mp4,th=make(int(a[0]),int(a[1]));
+        sp,t,mp4,th=make(int(a[0]),int(a[1]),name=rec.get('topic'));
         try: rec['instagram']=instagram(mp4,t['caption'],ig,th)
         except Waiting as e: rec['igwait']=str(e).split(',');rec['igat']=datetime.datetime.now(TZ).isoformat();state.pop('last_error',None);save(f'{k} waiting for Instagram');return
         rec.pop('igwait',None);state.pop('last_error',None);print('instagram',rec['instagram'],flush=True);save(f'{k} on Instagram')
@@ -225,7 +255,7 @@ def main():
         if PAGE and TOK:
             try: ig_settle()
             except Exception as e: print('instagram catch-up',clean(e)[:200],flush=True)
-        n=len(due(datetime.datetime.now(TZ))) if state['start'] else CFG['per_day'];n+=bool(state['start'] and card_due(datetime.datetime.now(TZ)));go=int(bool(PAGE and TOK and n));print('due',n,'ready',bool(PAGE and TOK));open(os.environ.get('GITHUB_OUTPUT','/dev/null'),'a').write(f'go={go}\n');return
+        n=len(due(datetime.datetime.now(TZ))) if state['start'] else CFG['per_day'];n+=bool(state['start'] and card_due(datetime.datetime.now(TZ)));n+=bool(state['start'] and ig_missing(datetime.datetime.now(TZ)) and not due(datetime.datetime.now(TZ)+datetime.timedelta(minutes=45)));go=int(bool(PAGE and TOK and n));print('due',n,'ready',bool(PAGE and TOK));open(os.environ.get('GITHUB_OUTPUT','/dev/null'),'a').write(f'go={go}\n');return
     if not(PAGE and TOK): print('Waiting for FB_PAGE_ID and FB_PAGE_TOKEN secrets.');return
     if '--now' in sys.argv: # one planned reel straight away, outside the timetable
         a=sys.argv[sys.argv.index('--now')+1:];k=(int(a[0]),int(a[1]))
@@ -237,6 +267,7 @@ def main():
         if n: time.sleep(600)
         if not post_next(): break
     post_card()
+    if not due(datetime.datetime.now(TZ)+datetime.timedelta(minutes=45)): ig_again()
 def post_next(todo=None):
     now=datetime.datetime.now(TZ)
     live=not todo;todo=todo or due(now)
