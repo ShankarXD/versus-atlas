@@ -41,7 +41,7 @@ elif K=='pens':
     slot(.3,q['r0']-.1,f'who is better, {a} or {b}? Five rounds, the bigger number wins the round. Say both names and make people pick one right now. Do not say who wins.',f'{a} or {b}. Who is better? Pick one now.')
     for i,x in enumerate(RD):
         w=0 if x['a']>x['b'] else 1;tie=sc[0]==sc[1] and i==4;sc[w]+=1;z=q['r0']+i*q['rl']
-        slot(z+.3,z+q['rl']-.3,f"{'It is two all, so this last one decides everything. ' if tie else ''}{low(x['q'])} {low(x['sub'])}. {a} {F(x['a'],x['fmt'])}, {b} {F(x['b'],x['fmt'])}. {[a,b][w]} wins this round. Ask the question first in a few very plain words, then say both numbers with the names, then a tiny reaction. A child must understand it without looking.",f"{low(x['q']).capitalize()} {a} {F(x['a'],x['fmt'])}, {b} {F(x['b'],x['fmt'])}.")
+        slot(z+.3,z+q['rl']-.3,f"{'It is two all, so this last one decides everything. ' if tie else ''}{low(x['q'])} {low(x['sub'])}. {a} {F(x['a'],x['fmt'])}, {b} {F(x['b'],x['fmt'])}. {[a,b][w]} wins this round. Ask the question first in a few very plain words, then say both numbers with the names, then a tiny reaction. A child must understand it without looking. Never call league and country goals 'total' or 'career' goals, say 'league and country goals'.",f"{low(x['q']).capitalize()} {a} {F(x['a'],x['fmt'])}, {b} {F(x['b'],x['fmt'])}.")
     W=0 if sc[0]>sc[1] else 1
     slot(q['win']+.2,q['fin']-.3,f'final result: {[a,b][W]} wins {max(sc)} to {min(sc)}. The big reveal.',f'{[a,b][W]} wins it, {max(sc)} to {min(sc)}!')
     slot(q['fin']+.3,TL['end']-.8,f"all five results are on screen now. Ask the question on screen in your own words: {' '.join(T['ask']).lower()}",low(' '.join(T['ask'])).capitalize())
