@@ -93,8 +93,14 @@ def instagram(mp4,c,ig,thumb):
             if not M: break
     if not M: raise RuntimeError('Instagram refused the video: '+last)
     print('  instagram still busy:',last,flush=True);raise Waiting(','.join(M))
+def quiet(now):
+    """the middle of a long gap, in the American day: the last post had more than two hours, the next is more than two hours away"""
+    r=datetime.timedelta(minutes=130);S=[clock(h,now) for h in CFG['slots'][:CFG['per_day']]+CFG.get('cards',[])]
+    d=(now.date()-datetime.date.fromisoformat(state['start'])).days+1
+    if any(clock(h,now)<=now and f'{d}-{i}' not in state['posted'] for i,h in enumerate(CFG['slots'][:CFG['per_day']],1)): return False   # a late reel goes first
+    return 11<=now.hour<=23 and now-last_out()>=r and all(at<=now or at-now>=r for at in S)
 def ig_settle(go=False):
-    """what Instagram was still processing last time. go: publish one that is ready now (only in a picture slot, so it never lands on top of another reel)"""
+    """what Instagram was still processing last time. go: publish one that is ready now, in the picture's place. Otherwise only in the middle of a long gap, never on top of another reel"""
     now=datetime.datetime.now(TZ);done=0;sent=None
     for k,rec in list(state['posted'].items()):
         w=rec.get('igwait')
@@ -103,7 +109,7 @@ def ig_settle(go=False):
         for m in w:
             try: s=ig_status(m).get('status_code')
             except Exception as e: print('instagram check',clean(e)[:200],flush=True);keep.append(m);continue
-            if s=='FINISHED' and (not go or sent): keep.append(m)
+            if s=='FINISHED' and (sent or not(go or quiet(now))): keep.append(m)
             elif s=='FINISHED':
                 try: rec['instagram']=ig_publish(ig,m);sent=k;print('instagram, finished late:',k,rec['instagram'],flush=True)
                 except Exception as e: print('instagram publish',clean(e)[:200],flush=True);keep=[m]
@@ -143,6 +149,8 @@ def make(day,slot,live=False,name=None):
         except Exception as e:
             print('topic skipped:',sp.get('_'),clean(repr(e))[:300],flush=True)
             if state['reserve']>=len(P['reserve']): raise
+            done={x.get('topic') for x in state['posted'].values()}
+            while P['reserve'][state['reserve']]['_'] in done: state['reserve']+=1
             cand.append(P['reserve'][state['reserve']]);state['reserve']+=1
 def ig_missing(now):
     """a reel of the last day that Instagram never finished: it gets one fresh try, in place of a result picture"""
@@ -247,6 +255,10 @@ def post_card(w=None):
 def main():
     if '--dry' in sys.argv:
         a=sys.argv[sys.argv.index('--dry')+1:];sp,t,f,_=make(int(a[0]),int(a[1]));print(sp['_'],'|',sp['t'],'\n---\n'+t['caption']['text']+'\n\n'+t['caption']['tags']);return
+    if '--pick' in sys.argv: # test only: which topic would go out
+        import learn;a=sys.argv[sys.argv.index('--pick')+1:];P=json.load(open('plan.json'));learn.swap(sys.modules[__name__],P,int(a[0]),int(a[1]),datetime.datetime.now(TZ));V=state.get('viral',{})
+        for n,v in sorted(V.items(),key=lambda q:-q[1][0]): print(v[0],n)
+        return
     if '--card' in sys.argv: # test only
         a=sys.argv[sys.argv.index('--card')+1:];f,c=make_card(state['posted'][f'{int(a[0])}-{int(a[1])}']['topic']);print(c['text']+'\n\n'+c['tags']);return
     if '--cardnow' in sys.argv: # the card of an earlier reel, straight away

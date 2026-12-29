@@ -21,19 +21,37 @@ def scores(run,plan,now):
     n=sum(map(len,S.values()))
     if n<24: return {}
     mu=sum(map(sum,S.values()))/n;return {g:(sum(v)+4*mu)/(len(v)+4)-mu for g,v in S.items()}
+def picks(run,plan,day,slot):
+    """what could go out in this place: today's planned topic and the ones planned here for the coming weeks (football keeps its two places)"""
+    W=run.state.setdefault('swap',{});done={r.get('topic') for r in run.state['posted'].values()};o=[];tp=0
+    by={x['_']:x for d in plan['days'] for x in d}|{x['_']:x for x in plan['reserve']}
+    for d in range(day,min(len(plan['days']),day+(60 if slot==2 else 21))+1):
+        q=plan['days'][d-1]
+        if len(q)<slot: continue
+        k=f'{d}-{slot}';x=by.get(W.get(k) or q[slot-1]['_'])
+        if not x or x['_'] in done or x['_'] in [y['_'] for _,y in o]: continue
+        if x['k']=='tp':   # the weekly look-ups go in their order
+            tp+=1
+            if tp>1: continue
+        o.append((k,x))
+    return o
+def people(x): return set(x.get('p') or [x.get('a'),x.get('b')]) if x['k'] in('gr','so') else set()
 def swap(run,plan,day,slot,now):
-    """twice a day the planned topic changes places with the next one of the kind that does best, so nothing is lost or repeated"""
-    W=run.state.setdefault('swap',{});key=f'{day}-{slot}'
-    if slot not in(3,5) or key in W: return
+    """the best one waiting goes out: its viral score, what this page's viewers really watched, and some variety. The planned topic takes the other one's place, so nothing is lost or repeated"""
+    import viral
+    C=picks(run,plan,day,slot)
+    if len(C)<2: return
+    V=run.state.setdefault('viral',{})
     try: s=scores(run,plan,now)
     except Exception: s={}
-    if len(s)<3: return
-    best=sorted((g for g in s if g not in('goat race','stat shootout','trending')),key=lambda g:-s[g]);
-    if len(best)<2: return
-    r=random.Random(day*10+slot);want=best[0] if r.random()<.65 else best[1]
-    if s[want]<=0: return
-    cur=W.get(key) or plan['days'][day-1][slot-1]['_']
-    for d in range(day+1,min(len(plan['days']),day+90)):
-        for i,x in enumerate(plan['days'][d-1],1):
-            k=f'{d}-{i}'
-            if group(x)==want and k not in W: W[key]=x['_'];W[k]=cur;print('learned from earlier reels: moved a topic forward');return
+    try: viral.rate([(x['_'],x['_'].title()) for _,x in C],V,'"Versus Atlas", 35-second animated comparison videos (rankings, battles, cartoon football races) on Facebook and Instagram')
+    except Exception as e: print('no viral scores:',repr(e)[:80])
+    by={x['_']:x for d in plan['days'] for x in d}|{x['_']:x for x in plan['reserve']};old=[by[r['topic']] for r in run.state['posted'].values() if r.get('topic') in by][-9:]
+    same=[x for x in old if (x['k'] in('gr','so'))==(slot!=2)]
+    def worth(z):
+        x=z[1];v=viral.score(V,x['_'])+max(-15,min(15,8*s.get(group(x),0)))
+        if slot==2: v-=sum(p for p,y in zip((14,7,4),reversed(same)) if KIND.get(y['k'])==KIND.get(x['k']))
+        else: v-=sum(5*len(people(x)&people(y)) for y in same[-4:])
+        return v
+    k,x=max(C,key=worth);print(f"best of {len(C)}: {x['_']} (viral score {viral.score(V,x['_'])})",flush=True);key=f'{day}-{slot}'
+    if k!=key: W=run.state['swap'];cur=W.get(key) or plan['days'][day-1][slot-1]['_'];W[key]=x['_'];W[k]=cur
