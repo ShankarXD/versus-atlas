@@ -38,13 +38,13 @@ if K=='goat':
     slot(q['fin']+.3,TL['end']-1.3,f"ask the question on screen in your own words: {' '.join(T['ask']).lower()}",low(' '.join(T['ask'])).capitalize())
 elif K=='pens':
     a,b=[name(p['n']) for p in T['pl']];RD=T['rounds'];q=M;sc=[0,0]
-    slot(.3,q['r0']-.2,f'{a} against {b}, a penalty shootout of their records. The bigger number scores, the smaller one misses, and a goat is the goalkeeper. Say both names and make people pick a side. Do not say who wins.',f'{a} or {b}? Five kicks. Pick now.')
+    slot(.3,q['r0']-.1,f'who is better, {a} or {b}? Five rounds, the bigger number wins the round. Say both names and make people pick one right now. Do not say who wins.',f'{a} or {b}. Who is better? Pick one now.')
     for i,x in enumerate(RD):
-        w=0 if x['a']>x['b'] else 1;sc[w]+=1;z=q['r0']+i*q['rl']
-        slot(z+.5,z+q['rl']-.4,f"kick {i+1}, {low(x['t'])}: {a} {F(x['a'],x['fmt'])}, {b} {F(x['b'],x['fmt'])}. {[a,b][w]} scores, {[b,a][w]} misses.{' It is now '+str(sc[0])+' to '+str(sc[1])+'.' if i==3 else ''} Say what is compared, then react like a mate watching penalties: tease the one who missed, or the goat. One number is enough, and never the pattern 'X has A while Y has B'.",f"{low(x['t']).capitalize()}: {F(x['a'],x['fmt'])} against {F(x['b'],x['fmt'])}. {[a,b][w]} scores.")
+        w=0 if x['a']>x['b'] else 1;tie=sc[0]==sc[1] and i==4;sc[w]+=1;z=q['r0']+i*q['rl']
+        slot(z+.3,z+q['rl']-.3,f"{'It is two all, so this last one decides everything. ' if tie else ''}{low(x['q'])} {low(x['sub'])}. {a} {F(x['a'],x['fmt'])}, {b} {F(x['b'],x['fmt'])}. {[a,b][w]} wins this round. Ask the question first in a few very plain words, then say both numbers with the names, then a tiny reaction. A child must understand it without looking.",f"{low(x['q']).capitalize()} {a} {F(x['a'],x['fmt'])}, {b} {F(x['b'],x['fmt'])}.")
     W=0 if sc[0]>sc[1] else 1
-    slot(q['win']+.2,q['fin']-.3,f'final result: {[a,b][W]} wins the shootout {max(sc)} to {min(sc)} and lifts the cup. The big reveal.',f'{[a,b][W]} wins it, {max(sc)} to {min(sc)}!')
-    slot(q['fin']+.3,TL['end']-1.2,f"ask the question on screen in your own words: {' '.join(T['ask']).lower()}",low(' '.join(T['ask'])).capitalize())
+    slot(q['win']+.2,q['fin']-.3,f'final result: {[a,b][W]} wins {max(sc)} to {min(sc)}. The big reveal.',f'{[a,b][W]} wins it, {max(sc)} to {min(sc)}!')
+    slot(q['fin']+.3,TL['end']-.8,f"all five results are on screen now. Ask the question on screen in your own words: {' '.join(T['ask']).lower()}",low(' '.join(T['ask'])).capitalize())
 elif K=='versus':
     a,b=[name(x['n']) for x in T['vs']];rd=T['rounds'];P=TL['passes'];L=P[1]-P[0] if len(P)>1 else 10;win=TL['big'][-1];sc=[0,0]
     slot(.3,P[0]+2.6,f'{a} against {b}, {len(rd)} rounds.{" It is about which one more people look up on Wikipedia." if "WIKIPEDIA" in T["sub"] else ""} Open with this true surprise: {HK}. Say both names, it is a fight. Do not say who wins.',f'{a} or {b}? {up(HK)}.')

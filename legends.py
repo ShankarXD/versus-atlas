@@ -164,6 +164,8 @@ def stats(key,T=None,keep=True):
     return q
 # name on screen, format, weight, how it is said in a caption
 ST=dict(wc=('WORLD CUPS WON','n',3),bo=("BALLON D'OR WINS",'n',3),ag=('LEAGUE + COUNTRY GOALS','n',2.6),wcg=('WORLD CUP GOALS','n',2.6),ig=('GOALS FOR COUNTRY','n',2.2),uc=('CHAMPIONS LEAGUES','n',2.2),gpg=('GOALS PER GAME','r',2.2),cg=('LEAGUE GOALS','n',1.8),big=('BIG TROPHIES','n',1.8),lg=('LEAGUE TITLES','n',1.2),ic=('GAMES FOR COUNTRY','n',1.2))
+# the same records as a question anybody understands, the small print, what the tower is made of, and the word under the number
+ASK=dict(wc=('WHO WON MORE WORLD CUPS?','','cup','WORLD CUPS'),bo=("WHO WON MORE BALLON D'ORS?",'THE BEST PLAYER IN THE WORLD AWARD','gold',"BALLON D'ORS"),ag=('WHO SCORED MORE GOALS?','LEAGUE + COUNTRY GOALS','ball','GOALS'),wcg=('WHO SCORED MORE AT WORLD CUPS?','GOALS AT WORLD CUPS','ball','GOALS'),ig=('WHO SCORED MORE FOR HIS COUNTRY?','GOALS FOR THE NATIONAL TEAM','ball','GOALS'),uc=('WHO WON MORE CHAMPIONS LEAGUES?',"EUROPE'S TOP CLUB PRIZE",'silver','TITLES'),gpg=('WHO SCORES MORE PER GAME?','LEAGUE + COUNTRY GAMES','ball','PER GAME'),cg=('WHO SCORED MORE LEAGUE GOALS?','DOMESTIC LEAGUES','ball','GOALS'),big=('WHO WON MORE BIG TROPHIES?','WORLD + CONTINENT + CHAMPIONS LEAGUE + LEAGUE','cup','TROPHIES'),lg=('WHO WON MORE LEAGUE TITLES?','','silver','TITLES'),ic=('WHO PLAYED MORE FOR HIS COUNTRY?','GAMES FOR THE NATIONAL TEAM','block','GAMES'))
 SAME=[{'cg','ag'},{'cg','gpg'},{'lg','big'},{'ig','ag'}]
 card=lambda k:(lambda p:dict(n=p[1],cc=p[3],no=p[4],sk=int(p[5]),hair=p[6],hc=p[7],beard=p[8]))(P[k])
 fame=lambda k:float(P[k][9])
@@ -184,7 +186,7 @@ def race(keys,D,seed):
         if best is None or sc>best[0]: best=(sc,tr,out,L[0])
     return best
 def duel(a,b,D,seed):
-    """five kicks. Whoever leads on more of all the records wins, and the loser keeps the best two of his own"""
+    """five rounds. Whoever leads on more of all the records wins, and the loser keeps the best two of his own"""
     R=random.Random(seed*17+3);V=[t for t in ST if D[a][t] is not None and D[b][t] is not None and D[a][t]!=D[b][t] and not(t=='gpg' and abs(D[a][t]-D[b][t])<.02)]
     A=[t for t in V if D[a][t]>D[b][t]];Z=[t for t in V if t not in A];w=lambda L:sum(ST[t][2] for t in L)
     if not A or not Z: return None
@@ -232,13 +234,13 @@ def so(sp,sd,T0):
     except Exception as e: print('lists',repr(e)[:80])
     K=[sp['a'],sp['b']];D={k:stats(k,T) if T else finish(k) for k in K};o=duel(*K,D,sd)
     if not o: return None
-    R=random.Random(sd*7);a,b=K;rd=[dict(t=ST[s][0],fmt=ST[s][1],a=D[a][s],b=D[b][s]) for s in o];sa=sum(x['a']>x['b'] for x in rd);win,los=(a,b) if sa>2 else (b,a);W=P[win][1];A,Z=sayn(a),sayn(b)
-    t=dict(title=f'{P[a][1]} VS {P[b][1]}',sub='STAT SHOOTOUT',cat='legends',pl=[card(a),card(b)],vs=[dict(n=P[k][1],cc=P[k][3],no=P[k][4],card='kit') for k in K],rounds=rd,items=[],source='Wikipedia, '+mon(),fixed=1)
-    t['hook']=list(R.choice([('5 KICKS','NO MERCY'),('PICK A SIDE','BEFORE KICK 1'),('ONE OF THEM','GETS EMBARRASSED'),('IT ALL COMES DOWN','TO KICK 5') if max(sa,5-sa)==3 else ('RECORDS','DO NOT LIE')]))
-    t['ask']=list(R.choice([('WHICH STAT','DID WE FORGET?'),(f'WHO SHOULD {W}','FACE NEXT?'),('WAS THAT','A FAIR RESULT?'),(f'CAN {P[los][1]} WIN','THE REMATCH?')]))
+    R=random.Random(sd*7);a,b=K;rd=[dict(t=ST[s][0],fmt=ST[s][1],a=D[a][s],b=D[b][s],q=ASK[s][0],sub=ASK[s][1],item=ASK[s][2],u=ASK[s][3]) for s in o];sa=sum(x['a']>x['b'] for x in rd);win,los=(a,b) if sa>2 else (b,a);W=P[win][1];A,Z=sayn(a),sayn(b)
+    t=dict(title=f'{P[a][1]} VS {P[b][1]}',sub='WHO IS BETTER?',cat='legends',pl=[card(a),card(b)],vs=[dict(n=P[k][1],cc=P[k][3],no=P[k][4],card='kit') for k in K],rounds=rd,items=[],source='Wikipedia, '+mon(),fixed=1)
+    t['hook']=['WHO IS BETTER?','5 ROUNDS, 1 WINNER']
+    t['ask']=list(R.choice([('WHICH STAT','DID WE FORGET?'),(f'WHO SHOULD {W}','FACE NEXT?'),('DO YOU','AGREE?'),(f'IS {W}','REALLY BETTER?')]))
     lab=lab0
-    ask=R.choice(['Which stat did we forget?','Is that a fair result?','Who should the winner face next?','Would you change one kick?'])
-    t['cap']=dict(text=f"{A} vs {Z}: five records, five penalties. The bigger number scores. ⚽\n\n"+'\n'.join(f"Kick {i+1}: {lab(s)}" for i,s in enumerate(o))+f"\n\nWho lifts the cup? {ask}\n\n📌 Source: Wikipedia, {mon()}. {NOTE if {'cg','ag','gpg'}&set(o) else ''}".rstrip()+"\nA new shootout every day on Versus Atlas.",tags=' '.join(['#football','#'+re.sub(r'\W','',A),'#'+re.sub(r'\W','',Z),'#soccer','#goat','#footballstats']),title=f'{A} vs {Z}: the stat shootout'[:90]);return t
+    ask=R.choice(['Which stat did we forget?','Is that a fair result?','Who should the winner face next?','Do you agree?'])
+    t['cap']=dict(text=f"{A} or {Z}: who is better? Five rounds. The bigger number wins the round. ⚽\n\n"+'\n'.join(f"Round {i+1}: {lab(s)}" for i,s in enumerate(o))+f"\n\nWho did you pick? {ask}\n\n📌 Source: Wikipedia, {mon()}. {NOTE if {'cg','ag','gpg'}&set(o) else ''}".rstrip()+"\nTwo legends, side by side, every day on Versus Atlas.",tags=' '.join(['#football','#'+re.sub(r'\W','',A),'#'+re.sub(r'\W','',Z),'#soccer','#goat','#footballstats']),title=f'{A} vs {Z}: who is better?'[:90]);return t
 GO=dict(gr=gr,so=so)
 if __name__=='__main__':
     import sys
