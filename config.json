@@ -1,1 +1,1 @@
-{"graph_version": "v25.0", "timezone": "America/New_York", "per_day": 5, "slots": ["08:00", "12:00", "16:00", "19:30", "21:45"], "lead_minutes": 22, "cards": ["09:45", "14:30", "17:45", "21:15"]}
+{"graph_version": "v25.0", "timezone": "America/New_York", "per_day": 5, "slots": ["07:00", "11:00", "15:00", "19:00", "23:00"], "lead_minutes": 45, "cards": ["09:00", "13:00", "17:00", "21:00"], "gap_minutes": 115}

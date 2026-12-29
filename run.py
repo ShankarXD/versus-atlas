@@ -47,6 +47,15 @@ def ig_report():
         d=call('GET',f'{API}/debug_token?input_token={urllib.parse.quote(TOK)}&access_token={urllib.parse.quote(TOK)}',t=30).get('data',{})
         print('instagram permissions:',[g['scope']+(':chosen accounts '+str(len(g['target_ids'])) if 'target_ids' in g else ':all') for g in d.get('granular_scopes',[]) if 'instagram' in g['scope']] or 'none',flush=True)
     except Exception as e: print('permissions not readable',clean(e)[:200],flush=True)
+# ---- breathing room: nothing new on the page until the last post has had about two hours to itself
+GAP=datetime.timedelta(minutes=CFG.get('gap_minutes',115))
+def last_out(): return max((datetime.datetime.fromisoformat(r['at']) for g in('posted','cards') for r in state.get(g,{}).values() if r.get('at')),default=datetime.datetime(2020,1,1,tzinfo=TZ))
+def clock(h,day=None):
+    n=day or datetime.datetime.now(TZ);hh,mm=map(int,h.split(':'));return n.replace(hour=hh,minute=mm,second=0,microsecond=0)
+def hold(at):
+    """the film is ready: wait for its exact time, and for the last post to have had its two hours"""
+    at=max(at,last_out()+GAP);w=(at-datetime.datetime.now(TZ)).total_seconds()
+    if w>0: print(f'ready, waiting {w/60:.0f} min until {at:%H:%M} New York time',flush=True);time.sleep(min(w,5400))
 class Waiting(Exception):
     """Instagram has the video but is not done with it; the next check publishes it"""
 def ig_status(m): return call('GET',f"{API}/{m}?fields=status_code,status&access_token={urllib.parse.quote(TOK)}",t=60)
@@ -84,9 +93,9 @@ def instagram(mp4,c,ig,thumb):
             if not M: break
     if not M: raise RuntimeError('Instagram refused the video: '+last)
     print('  instagram still busy:',last,flush=True);raise Waiting(','.join(M))
-def ig_settle():
-    """publish what Instagram was still processing last time"""
-    now=datetime.datetime.now(TZ);done=0
+def ig_settle(go=False):
+    """what Instagram was still processing last time. go: publish one that is ready now (only in a picture slot, so it never lands on top of another reel)"""
+    now=datetime.datetime.now(TZ);done=0;sent=None
     for k,rec in list(state['posted'].items()):
         w=rec.get('igwait')
         if not w or rec.get('instagram'): continue
@@ -94,8 +103,9 @@ def ig_settle():
         for m in w:
             try: s=ig_status(m).get('status_code')
             except Exception as e: print('instagram check',clean(e)[:200],flush=True);keep.append(m);continue
-            if s=='FINISHED':
-                try: rec['instagram']=ig_publish(ig,m);print('instagram, finished late:',k,rec['instagram'],flush=True)
+            if s=='FINISHED' and (not go or sent): keep.append(m)
+            elif s=='FINISHED':
+                try: rec['instagram']=ig_publish(ig,m);sent=k;print('instagram, finished late:',k,rec['instagram'],flush=True)
                 except Exception as e: print('instagram publish',clean(e)[:200],flush=True);keep=[m]
                 break
             if s=='IN_PROGRESS': keep.append(m)
@@ -103,6 +113,7 @@ def ig_settle():
         else: rec['igwait']=keep
         done=1
     if done: save('Instagram catch-up')
+    return sent
 def save(msg):
     json.dump(state,open(ST,'w'),indent=0)
     if not os.environ.get('GITHUB_ACTIONS'): return
@@ -134,7 +145,7 @@ def make(day,slot,live=False,name=None):
             if state['reserve']>=len(P['reserve']): raise
             cand.append(P['reserve'][state['reserve']]);state['reserve']+=1
 def ig_missing(now):
-    """a reel of the last day that Instagram never finished: it gets one fresh try, when nothing else is due"""
+    """a reel of the last day that Instagram never finished: it gets one fresh try, in place of a result picture"""
     for k,rec in reversed(list(state['posted'].items())):
         if rec.get('facebook') and not rec.get('instagram') and rec.get('at') and not rec.get('igagain') and datetime.timedelta(hours=3)<=now-datetime.datetime.fromisoformat(rec['at'])<=datetime.timedelta(hours=26): return k
 def ig_again():
@@ -147,8 +158,9 @@ def ig_again():
     try: rec['instagram']=instagram(mp4,t['caption'],ig,th);rec.pop('igwait',None);print('instagram, second try',rec['instagram'],flush=True)
     except Waiting as e: rec['igwait']=rec.get('igwait',[])+str(e).split(',');rec['igat']=datetime.datetime.now(TZ).isoformat()
     except Exception as e: print('instagram second try',clean(e)[:300],flush=True)
-    save(f'{k} on Instagram')
+    save(f'{k} on Instagram');return rec.get('instagram') and k
 def due(now):
+    if last_out()+GAP>now+datetime.timedelta(minutes=CFG['lead_minutes']): return []   # too close to the last post, a later check takes it
     d=(now.date()-datetime.date.fromisoformat(state['start'])).days+1;o=[]
     for i,h in enumerate(CFG['slots'][:CFG['per_day']],1):
         hh,mm=map(int,h.split(':'));at=now.replace(hour=hh,minute=mm,second=0,microsecond=0)
@@ -160,8 +172,9 @@ def card_due(now):
     d=(now.date()-datetime.date.fromisoformat(state['start'])).days+1;o=None
     for i,h in enumerate(CFG.get('cards',[]),1):
         hh,mm=map(int,h.split(':'));at=now.replace(hour=hh,minute=mm,second=0,microsecond=0)
-        if at-datetime.timedelta(minutes=5)<=now<=at+datetime.timedelta(hours=2,minutes=30): o=(d,i)
+        if at-datetime.timedelta(minutes=25)<=now<=at+datetime.timedelta(minutes=40): o=(d,i)
     if not o or f'{o[0]}-{o[1]}' in state.get('cards',{}): return None
+    if last_out()+GAP>now+datetime.timedelta(minutes=25) or due(now): return None   # a reel goes first, a picture never crowds it
     used={x.get('topic') for x in state.get('cards',{}).values()}
     for k,rec in reversed(list(state['posted'].items())):
         if rec.get('topic') and not rec['topic'].startswith('GOAT RACE') and rec.get('at') and rec['topic'] not in used and rec.get('facebook'):
@@ -171,7 +184,7 @@ def card_due(now):
 def make_card(name):
     import topics as T
     P=json.load(open('plan.json'));sp=next(x for x in [y for d in P['days'] for y in d]+P['reserve'] if x['_']==name);pathlib.Path('out').mkdir(exist_ok=True)
-    at=next((x['at'] for x in state['posted'].values() if x.get('topic')==name and x.get('at')),None)
+    at=next((x.get('made',x['at']) for x in state['posted'].values() if x.get('topic')==name and x.get('at')),None)
     if at: T.TR.DAY=datetime.datetime.fromisoformat(at).astimezone(datetime.timezone.utc).date()
     t=T.topic(sp);json.dump(t,open('out/result.json','w'),ensure_ascii=False);subprocess.run(['node','render.mjs','result','card'],check=True,timeout=300)
     f='out/result.card.jpg';q=json.loads(subprocess.run(['ffprobe','-v','error','-show_entries','stream=width,height','-of','json',f],capture_output=True,text=True).stdout)['streams'][0]
@@ -212,18 +225,20 @@ def ig_photo(jpg,c,ig,fb):
         except Exception as e: last=clean(e);print('  instagram picture',last[:300],flush=True)
     raise RuntimeError(last)
 def post_card(w=None):
-    now=datetime.datetime.now(TZ);w=w or card_due(now)
+    now=datetime.datetime.now(TZ);timed=not w;w=w or card_due(now)
     if not w: return
     d,i,name=w;K=state.setdefault('cards',{});key=f'{d}-{i}';rec=dict(topic=name,at=now.isoformat(timespec='minutes'))
     try: f,c=make_card(name)
     except Exception as e: # data source down: leave this slot out rather than block the reels
         print('card skipped:',name,clean(repr(e))[:300],flush=True);K[key]=dict(topic=name,skipped=1);save(f'Card {key} skipped');return
+    if timed: hold(clock(CFG['cards'][i-1],now));rec['at']=datetime.datetime.now(TZ).isoformat(timespec='minutes')
     try: rec['facebook'],ph=fb_photo(f,c);print('card on facebook',rec['facebook'],flush=True)
     except Exception as e: print('card facebook',clean(e)[:300],flush=True);K[key]=dict(topic=name,skipped=1,error=clean(e)[:200]);save(f'Card {key} not posted');return
     K[key]=rec;save(f'Card {key}: {name}')   # remembered before Instagram, so nothing is posted twice
     try:
-        ig=retry(ig_id)
-        if ig: rec['instagram']=ig_photo(f,c,ig,ph);print('card on instagram',rec['instagram'],flush=True)
+        ig=retry(ig_id);late=timed and ig and (ig_settle(True) or ig_again())   # Instagram was slow with a reel: that reel takes this place there
+        if late: rec['igreel']=late;print('instagram: the reel',late,'instead of the picture',flush=True)
+        elif ig: rec['instagram']=ig_photo(f,c,ig,ph);print('card on instagram',rec['instagram'],flush=True)
     except Exception as e: rec['error']='instagram: '+clean(e)[:200];print(rec['error'],flush=True)
     for n,q in(('facebook','permalink_url'),('instagram','permalink')):
         try: print('link',call('GET',f"{API}/{rec[n]}?fields={q}&access_token={urllib.parse.quote(TOK)}")[q],flush=True)
@@ -255,7 +270,7 @@ def main():
         if PAGE and TOK:
             try: ig_settle()
             except Exception as e: print('instagram catch-up',clean(e)[:200],flush=True)
-        n=len(due(datetime.datetime.now(TZ))) if state['start'] else CFG['per_day'];n+=bool(state['start'] and card_due(datetime.datetime.now(TZ)));n+=bool(state['start'] and ig_missing(datetime.datetime.now(TZ)) and not due(datetime.datetime.now(TZ)+datetime.timedelta(minutes=45)));go=int(bool(PAGE and TOK and n));print('due',n,'ready',bool(PAGE and TOK));open(os.environ.get('GITHUB_OUTPUT','/dev/null'),'a').write(f'go={go}\n');return
+        n=len(due(datetime.datetime.now(TZ))) if state['start'] else CFG['per_day'];n+=bool(state['start'] and card_due(datetime.datetime.now(TZ)));go=int(bool(PAGE and TOK and n));print('due',n,'ready',bool(PAGE and TOK));open(os.environ.get('GITHUB_OUTPUT','/dev/null'),'a').write(f'go={go}\n');return
     if not(PAGE and TOK): print('Waiting for FB_PAGE_ID and FB_PAGE_TOKEN secrets.');return
     if '--now' in sys.argv: # one planned reel straight away, outside the timetable
         a=sys.argv[sys.argv.index('--now')+1:];k=(int(a[0]),int(a[1]))
@@ -263,11 +278,8 @@ def main():
         post_next([k]);return
     now=datetime.datetime.now(TZ)
     if not state['start']: state['start']=str(now.date())
-    for n in range(2):                       # catch up two at most per run
-        if n: time.sleep(600)
-        if not post_next(): break
+    post_next()                              # one per run; missed ones follow about two hours apart, never in a burst
     post_card()
-    if not due(datetime.datetime.now(TZ)+datetime.timedelta(minutes=45)): ig_again()
 def post_next(todo=None):
     now=datetime.datetime.now(TZ)
     live=not todo;todo=todo or due(now)
@@ -277,7 +289,9 @@ def post_next(todo=None):
     d,i=todo[0];ig=None
     try: ig=retry(ig_id)
     except Exception as e: print('instagram link not readable, Facebook only:',clean(e),flush=True)
-    sp,t,mp4,th=make(d,i,live);c=t['caption'];rec=dict(topic=sp['_'],at=now.isoformat(timespec='minutes'));err=[]
+    sp,t,mp4,th=make(d,i,live);c=t['caption'];rec=dict(topic=sp['_'],made=now.isoformat(timespec='minutes'));err=[]
+    if live: hold(clock(CFG['slots'][i-1],now))
+    rec['at']=datetime.datetime.now(TZ).isoformat(timespec='minutes')
     for name,fn in(('facebook',lambda:facebook(mp4,c)),('instagram',lambda:instagram(mp4,c,ig,th) if ig else None)):
         try: rec[name]=fn();print(name,rec[name],flush=True)
         except Waiting as e: rec['igwait']=str(e).split(',');rec['igat']=datetime.datetime.now(TZ).isoformat()
