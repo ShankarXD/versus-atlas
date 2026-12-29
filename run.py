@@ -227,22 +227,26 @@ def main():
             except Exception as e: print('instagram catch-up',clean(e)[:200],flush=True)
         n=len(due(datetime.datetime.now(TZ))) if state['start'] else 6;n+=bool(state['start'] and card_due(datetime.datetime.now(TZ)));go=int(bool(PAGE and TOK and n));print('due',n,'ready',bool(PAGE and TOK));open(os.environ.get('GITHUB_OUTPUT','/dev/null'),'a').write(f'go={go}\n');return
     if not(PAGE and TOK): print('Waiting for FB_PAGE_ID and FB_PAGE_TOKEN secrets.');return
+    if '--now' in sys.argv: # one planned reel straight away, outside the timetable
+        a=sys.argv[sys.argv.index('--now')+1:];k=(int(a[0]),int(a[1]))
+        if f'{k[0]}-{k[1]}' in state['posted']: raise SystemExit('already posted')
+        post_next([k]);return
     now=datetime.datetime.now(TZ)
     if not state['start']: state['start']=str(now.date())
     for n in range(2):                       # catch up two at most per run
         if n: time.sleep(600)
         if not post_next(): break
     post_card()
-def post_next():
+def post_next(todo=None):
     now=datetime.datetime.now(TZ)
-    todo=due(now)
+    live=not todo;todo=todo or due(now)
     if not todo: print('Nothing due.');return False
     if len(todo)>1: # after an outage the rest follow on later runs, never a burst
         print(len(todo),'due; posting one now')
     d,i=todo[0];ig=None
     try: ig=retry(ig_id)
     except Exception as e: print('instagram link not readable, Facebook only:',clean(e),flush=True)
-    sp,t,mp4,th=make(d,i,True);c=t['caption'];rec=dict(topic=sp['_'],at=now.isoformat(timespec='minutes'));err=[]
+    sp,t,mp4,th=make(d,i,live);c=t['caption'];rec=dict(topic=sp['_'],at=now.isoformat(timespec='minutes'));err=[]
     for name,fn in(('facebook',lambda:facebook(mp4,c)),('instagram',lambda:instagram(mp4,c,ig,th) if ig else None)):
         try: rec[name]=fn();print(name,rec[name],flush=True)
         except Waiting as e: rec['igwait']=str(e).split(',');rec['igat']=datetime.datetime.now(TZ).isoformat()
