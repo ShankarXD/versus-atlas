@@ -87,7 +87,10 @@ else:
         slot(g1+.3,fin-.5,f'number one: {N[0]} with {V[0]}. {fx[0]}. Build up for a second, then the name.',f'And number one... {N[0]}! {V[0]}.')
         slot(fin+.3,TL['end']-.8,'the list of places four to ten appears now. '+('Tell people to find their own country on the list, and ask where it is.' if all(x.get('cc') and not x.get('person') for x in it) else 'Ask who on the list is placed too low.'),'Now find yours on the list.' if all(x.get('cc') and not x.get('person') for x in it) else 'So who is way too low here?')
 if T.get('next'): T['next']=T['next'].replace(' VS ',' AGAINST ')
-if T.get('next') and K!='quiz': S[-1]['facts']+=f". End with: tomorrow, {name(T['next'])}";S[-1]['fb']+=f" Tomorrow: {name(T['next']).rstrip('?')}."
+if T.get('next') and K!='quiz':
+    n=name(T['next']).rstrip('?')
+    if S[-1]['room']<3.6: S[-1].update(facts=f'only say what comes tomorrow: {n}',fb=f'Tomorrow: {n}.',must=n)   # little time: just the promise
+    else: S[-1]['facts']+=f'. End with: tomorrow, {n}';S[-1]['fb']+=f' Tomorrow: {n}.'
 for s in S: s['max']=max(len(s['fb'].split()) if s.get('must') else 4,int(s['room']*(2.25 if K=='versus' else 2.7)))
 def script():
     if not speech.KEY: return None
