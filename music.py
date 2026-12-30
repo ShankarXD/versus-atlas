@@ -65,6 +65,8 @@ def fx_(k):
     if k=='whoosh': t=tt(.55);return filt(R.normal(size=len(t)),[600,4200],'band')*np.sin(np.pi*t/.55)**2*1.1
     if k=='slam': t=tt(.8);return boom(.8)*1.1
     if k=='twinkle': t=tt(.9);return sum(np.where(t>i*.07,np.sin(2*np.pi*f*t)*np.exp(-np.maximum(0,t-i*.07)*7),0) for i,f in enumerate((1568,2093,2637,3136)))*.35
+    if k=='tick': t=tt(.07);return np.sin(2*np.pi*1650*t)*np.exp(-t*70)*.55
+    if k=='scratch': t=tt(.5);return filt(R.normal(size=len(t)),[2200,8200],'band')*(.35+.65*np.abs(np.sin(np.pi*12*t)))*np.minimum(1,t*40)*np.minimum(1,(.5-t)*30)*.95
     if k=='whistle': t=tt(.75);return np.sin(2*np.pi*(2350*t+1.6*np.sin(2*np.pi*32*t)))*np.minimum(1,t*60)*np.minimum(1,(.75-t)*30)*(.75+.25*np.sin(2*np.pi*32*t))*.45
     if k=='crowd': return crowd()
     if k=='bleat': return bleat(f0=390+R.random()*110)

@@ -140,7 +140,13 @@ def make(day,slot,live=False,name=None):
     while True:
         sp=cand.pop()
         try:
-            t=T.topic(sp);json.dump(t,open('out/reel.json','w'),ensure_ascii=False);subprocess.run(['node','render.mjs','reel'],check=True,timeout=3600)
+            t=T.topic(sp)
+            if not name:
+                try:
+                    import learn
+                    if (n:=learn.tomorrow(sys.modules[__name__],P,day,slot) if live else slot not in learn.FOOT and learn.short(P['days'][day][slot-1])): t['next']=n
+                except Exception as e: print('no word about tomorrow:',repr(e)[:80])
+            json.dump(t,open('out/reel.json','w'),ensure_ascii=False);subprocess.run(['node','render.mjs','reel'],check=True,timeout=3600)
             d=float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0','out/reel.mp4'],capture_output=True,text=True).stdout)
             q=json.loads(subprocess.run(['ffprobe','-v','error','-select_streams','v','-show_entries','stream=width,height,avg_frame_rate','-of','json','out/reel.mp4'],capture_output=True,text=True).stdout)['streams'][0];a,b=map(int,q['avg_frame_rate'].split('/'));print('film',q['width'],'x',q['height'],round(a/b,2),'fps',round(d,1),'s',round(os.path.getsize('out/reel.mp4')/1e6),'MB',flush=True)
             if (q['width'],q['height'])!=(1080,1920) or abs(a/b-60)>.5: raise RuntimeError(f'wrong format {q}')
@@ -167,10 +173,15 @@ def ig_again():
     except Waiting as e: rec['igwait']=rec.get('igwait',[])+str(e).split(',');rec['igat']=datetime.datetime.now(TZ).isoformat()
     except Exception as e: print('instagram second try',clean(e)[:300],flush=True)
     save(f'{k} on Instagram');return rec.get('instagram') and k
+def slots(d):
+    """the reel times of a day; days up to the one named in \"until\" keep their old times"""
+    for k,v in CFG.get('until',{}).items():
+        if d<=int(k): return v
+    return CFG['slots'][:CFG['per_day']]
 def due(now):
     if last_out()+GAP>now+datetime.timedelta(minutes=CFG['lead_minutes']): return []   # too close to the last post, a later check takes it
     d=(now.date()-datetime.date.fromisoformat(state['start'])).days+1;o=[]
-    for i,h in enumerate(CFG['slots'][:CFG['per_day']],1):
+    for i,h in enumerate(slots(d),1):
         hh,mm=map(int,h.split(':'));at=now.replace(hour=hh,minute=mm,second=0,microsecond=0)
         if at-datetime.timedelta(minutes=CFG['lead_minutes'])<=now and f'{d}-{i}' not in state['posted']: o.append((d,i))
     return o
@@ -185,7 +196,7 @@ def card_due(now):
     if last_out()+GAP>now+datetime.timedelta(minutes=25) or due(now): return None   # a reel goes first, a picture never crowds it
     used={x.get('topic') for x in state.get('cards',{}).values()}
     for k,rec in reversed(list(state['posted'].items())):
-        if rec.get('topic') and not rec['topic'].startswith('GOAT RACE') and rec.get('at') and rec['topic'] not in used and rec.get('facebook'):
+        if rec.get('topic') and not rec['topic'].startswith(('GOAT RACE','GUESS:')) and rec.get('at') and rec['topic'] not in used and rec.get('facebook'):
             age=now-datetime.datetime.fromisoformat(rec['at'])
             if datetime.timedelta(minutes=55)<=age<=datetime.timedelta(days=2): return o+(rec['topic'],)
     return None
@@ -302,7 +313,7 @@ def post_next(todo=None):
     try: ig=retry(ig_id)
     except Exception as e: print('instagram link not readable, Facebook only:',clean(e),flush=True)
     sp,t,mp4,th=make(d,i,live);c=t['caption'];rec=dict(topic=sp['_'],made=now.isoformat(timespec='minutes'));err=[]
-    if live: hold(clock(CFG['slots'][i-1],now))
+    if live: hold(clock(slots(d)[i-1],now))
     rec['at']=datetime.datetime.now(TZ).isoformat(timespec='minutes')
     for name,fn in(('facebook',lambda:facebook(mp4,c)),('instagram',lambda:instagram(mp4,c,ig,th) if ig else None)):
         try: rec[name]=fn();print(name,rec[name],flush=True)

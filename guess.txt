@@ -1,0 +1,389 @@
+# id | TITLE | question said by the presenter | emoji | what the answer is
+# item ; emoji or flag:cc ; ANSWER ; cc of the answer (or -) ; Wikipedia page ; what must stand there (empty: the country or its people's name)
+food1|WHERE IS THIS FOOD FROM?|which country does this food come from|🍕|country
+PIZZA;🍕;ITALY;it;Pizza;
+SUSHI;🍣;JAPAN;jp;Sushi;
+TACOS;🌮;MEXICO;mx;Taco;
+PAELLA;🥘;SPAIN;es;Paella;
+KIMCHI;🥬;SOUTH KOREA;kr;Kimchi;Korean
+PHO;🍜;VIETNAM;vn;Pho;
+FONDUE;🫕;SWITZERLAND;ch;Fondue;
+POUTINE;🍟;CANADA;ca;Poutine;
+food2|WHERE IS THIS FOOD FROM?|which country does this food come from|🍢|country
+GYROS;🥙;GREECE;gr;Gyros;
+ADOBO;🍗;PHILIPPINES;ph;Philippine adobo;
+CEVICHE;🐟;PERU;pe;Ceviche;Peru
+SATAY;🍢;INDONESIA;id;Satay;Java|Indonesia
+TOM YUM;🦐;THAILAND;th;Tom yum;
+BILTONG;🥩;SOUTH AFRICA;za;Biltong;
+GOULASH;🍲;HUNGARY;hu;Goulash;
+STROOPWAFEL;🧇;NETHERLANDS;nl;Stroopwafel;
+sweet1|WHERE IS THIS DESSERT FROM?|which country invented this dessert|🍰|country
+TIRAMISU;🍰;ITALY;it;Tiramisu;
+BROWNIES;🍫;USA;us;Chocolate brownie;United States
+MOCHI;🍡;JAPAN;jp;Mochi;
+SACHERTORTE;🎂;AUSTRIA;at;Sachertorte;Vienn|Austria
+PASTEL DE NATA;🥧;PORTUGAL;pt;Pastel de nata;
+HALO-HALO;🍧;PHILIPPINES;ph;Halo-halo;
+BRIGADEIRO;🍬;BRAZIL;br;Brigadeiro;
+LAMINGTON;🧁;AUSTRALIA;au;Lamington;
+cars1|WHERE IS THIS CAR FROM?|which country is this car brand from|🚗|country
+TOYOTA;🚗;JAPAN;jp;Toyota;
+FERRARI;🏎️;ITALY;it;Ferrari;
+BMW;🚘;GERMANY;de;BMW;
+HYUNDAI;🚙;SOUTH KOREA;kr;Hyundai Motor Company;South Korea
+VOLVO;🚗;SWEDEN;se;Volvo Cars;Swed
+PEUGEOT;🚘;FRANCE;fr;Peugeot;
+SKODA;🚙;CZECHIA;cz;Škoda Auto;Czech
+DACIA;🛻;ROMANIA;ro;Automobile Dacia;
+cars2|WHERE IS THIS CAR FROM?|which country is this car brand from|🏎️|country
+FORD;🛻;USA;us;Ford Motor Company;American
+LAMBORGHINI;🏎️;ITALY;it;Lamborghini;
+JAGUAR;🚘;UK;gb;Jaguar Cars;British
+KIA;🚗;SOUTH KOREA;kr;Kia;South Korea
+SEAT;🚙;SPAIN;es;SEAT;Spanish
+TATA;🚗;INDIA;in;Tata Motors;
+BYD;🚙;CHINA;cn;BYD Auto;Chinese
+KOENIGSEGG;🏎️;SWEDEN;se;Koenigsegg;
+tech1|WHERE IS THIS TECH BRAND FROM?|which country is this tech brand from|📱|country
+SAMSUNG;📱;SOUTH KOREA;kr;Samsung;South Korea
+SONY;🎧;JAPAN;jp;Sony;
+XIAOMI;📱;CHINA;cn;Xiaomi;
+NOKIA;☎️;FINLAND;fi;Nokia;
+PHILIPS;💡;NETHERLANDS;nl;Philips;Dutch
+SPOTIFY;🎵;SWEDEN;se;Spotify;
+LOGITECH;🖱️;SWITZERLAND;ch;Logitech;
+CANVA;🎨;AUSTRALIA;au;Canva;
+wear1|WHERE IS THIS BRAND FROM?|which country is this clothing brand from|👟|country
+NIKE;👟;USA;us;Nike, Inc.;American
+ADIDAS;👟;GERMANY;de;Adidas;
+ZARA;👗;SPAIN;es;Zara (retailer);
+H&M;🧥;SWEDEN;se;H&M;
+UNIQLO;👕;JAPAN;jp;Uniqlo;
+GUCCI;👜;ITALY;it;Gucci;
+LACOSTE;🐊;FRANCE;fr;Lacoste;
+HAVAIANAS;🩴;BRAZIL;br;Havaianas;
+snack1|WHERE IS THIS SNACK FROM?|which country does this snack come from|🍫|country
+OREO;🍪;USA;us;Oreo;American|United States
+NUTELLA;🌰;ITALY;it;Nutella;
+HARIBO;🧸;GERMANY;de;Haribo;
+KITKAT;🍫;UK;gb;Kit Kat;York|United Kingdom
+RED BULL;🥤;AUSTRIA;at;Red Bull GmbH;
+CHUPA CHUPS;🍭;SPAIN;es;Chupa Chups;
+TOBLERONE;🍫;SWITZERLAND;ch;Toblerone;
+POCKY;🥢;JAPAN;jp;Pocky;
+brand1|WHERE IS THIS COMPANY FROM?|which country is this company from|🏢|country
+IKEA;🛋️;SWEDEN;se;IKEA;
+LEGO;🧱;DENMARK;dk;The Lego Group;
+ROLEX;⌚;SWITZERLAND;ch;Rolex;
+NINTENDO;🎮;JAPAN;jp;Nintendo;
+BIC;🖊️;FRANCE;fr;Société Bic;
+JOLLIBEE;🍗;PHILIPPINES;ph;Jollibee;
+RYANAIR;✈️;IRELAND;ie;Ryanair;
+EMIRATES;🛫;UAE;ae;Emirates (airline);Dubai
+invent1|WHERE WAS IT INVENTED?|which country gave us this invention|💡|country
+PAPER;📄;CHINA;cn;Paper;
+KARAOKE;🎤;JAPAN;jp;Karaoke;
+GPS;🛰️;USA;us;Global Positioning System;United States
+X-RAYS;🩻;GERMANY;de;X-ray;German
+HOT AIR BALLOON;🎈;FRANCE;fr;Hot air balloon;
+TELESCOPE;🔭;NETHERLANDS;nl;History of the telescope;Netherlands
+RUBIK'S CUBE;🧩;HUNGARY;hu;Rubik's Cube;
+WORLD WIDE WEB;🌐;SWITZERLAND;ch;World Wide Web;CERN
+invent2|WHERE WAS IT INVENTED?|which country gave us this invention|🧭|country
+COMPASS;🧭;CHINA;cn;Compass;
+CHESS;♟️;INDIA;in;History of chess;
+STEAM TRAIN;🚂;UK;gb;Steam locomotive;United Kingdom|Britain|Trevithick
+ASPIRIN;💊;GERMANY;de;Aspirin;Bayer
+INSTANT NOODLES;🍜;JAPAN;jp;Instant noodles;
+POST-IT NOTES;📝;USA;us;Post-it note;3M
+PARACHUTE;🪂;FRANCE;fr;Parachute;Lenormand
+3-POINT SEAT BELT;🚗;SWEDEN;se;Seat belt;Bohlin
+sport1|WHERE WAS THIS SPORT BORN?|which country invented this sport|🏀|country
+BASKETBALL;🏀;USA;us;Basketball;Springfield, Massachusetts
+JUDO;🥋;JAPAN;jp;Judo;
+TAEKWONDO;🦶;SOUTH KOREA;kr;Taekwondo;Korean
+MUAY THAI;🥊;THAILAND;th;Muay Thai;Thai
+CAPOEIRA;🤸;BRAZIL;br;Capoeira;
+CRICKET;🏏;ENGLAND;gb-eng;Cricket;England
+GOLF;⛳;SCOTLAND;gb-sct;Golf;Scotland
+ICE HOCKEY;🏒;CANADA;ca;Ice hockey;Montreal
+letters1|WHAT DO THE LETTERS MEAN?|what do these letters stand for|🔤|text
+USB;🔌;UNIVERSAL SERIAL BUS;-;USB;Universal Serial Bus
+ATM;🏧;AUTOMATED TELLER MACHINE;-;Automated teller machine;automated teller machine
+PDF;📄;PORTABLE DOCUMENT FORMAT;-;PDF;Portable Document Format
+GPS;🛰️;GLOBAL POSITIONING SYSTEM;-;Global Positioning System;Global Positioning System
+PIN;🔢;PERSONAL IDENTIFICATION NUMBER;-;Personal identification number;personal identification number
+QR CODE;🔳;QUICK RESPONSE;-;QR code;quick.response
+SIM CARD;📱;SUBSCRIBER IDENTITY MODULE;-;SIM card;subscriber identity module
+URL;🔗;UNIFORM RESOURCE LOCATOR;-;URL;uniform resource locator
+letters2|WHAT DO THE LETTERS MEAN?|what do these letters stand for|🔠|text
+VIP;🕶️;VERY IMPORTANT PERSON;-;Very important person;very important person
+CEO;💼;CHIEF EXECUTIVE OFFICER;-;Chief executive officer;chief executive officer
+UFO;🛸;UNIDENTIFIED FLYING OBJECT;-;Unidentified flying object;unidentified flying object
+LED;💡;LIGHT-EMITTING DIODE;-;Light-emitting diode;light-emitting diode
+VPN;🔒;VIRTUAL PRIVATE NETWORK;-;Virtual private network;virtual private network
+RAM;💾;RANDOM-ACCESS MEMORY;-;Random-access memory;random-access memory
+HDMI;📺;HIGH-DEFINITION MULTIMEDIA INTERFACE;-;HDMI;High-Definition Multimedia Interface
+RADAR;📡;RADIO DETECTION AND RANGING;-;Radar;radio detection and ranging
+names1|WHAT DOES THE NAME MEAN?|what does this famous name really mean|🏷️|text
+LEGO;🧱;PLAY WELL;-;Lego;play well
+ADIDAS;👟;ADI DASSLER, THE FOUNDER;-;Adidas;Adolf Dassler|Adi. Dassler|Adi Dassler
+SAMSUNG;📱;THREE STARS;-;Samsung;three stars|tristar
+NIKE;✔️;GODDESS OF VICTORY;-;Nike (mythology);victory
+VOLKSWAGEN;🚗;THE PEOPLE'S CAR;-;Volkswagen;people's car
+AUDI;👂;LISTEN! IN LATIN;-;Audi;listen
+VOLVO;🛞;I ROLL, IN LATIN;-;Volvo;I roll
+HARIBO;🧸;HANS RIEGEL, BONN;-;Haribo;Hans Riegel
+old1|WHAT WAS ITS FIRST NAME?|what was this company called before|🕰️|text
+GOOGLE;🔍;BACKRUB;-;History of Google;BackRub
+PEPSI;🥤;BRAD'S DRINK;-;Pepsi;Brad's Drink
+AMAZON;📦;CADABRA;-;History of Amazon;Cadabra
+NIKE;👟;BLUE RIBBON SPORTS;-;Nike, Inc.;Blue Ribbon Sports
+INSTAGRAM;📸;BURBN;-;Instagram;Burbn
+EBAY;🛒;AUCTIONWEB;-;EBay;AuctionWeb
+SNAPCHAT;👻;PICABOO;-;Snapchat;Picaboo
+BEST BUY;🛍️;SOUND OF MUSIC;-;Best Buy;Sound of Music
+old2|WHAT WAS THIS COUNTRY CALLED?|what was the old name of this country|📜|text
+THAILAND;flag:th;SIAM;-;Thailand;Siam
+IRAN;flag:ir;PERSIA;-;Iran;Persia
+SRI LANKA;flag:lk;CEYLON;-;Sri Lanka;Ceylon
+GHANA;flag:gh;GOLD COAST;-;Ghana;Gold Coast
+ZIMBABWE;flag:zw;RHODESIA;-;Zimbabwe;Rhodesia
+MYANMAR;flag:mm;BURMA;-;Myanmar;Burma
+ETHIOPIA;flag:et;ABYSSINIA;-;Ethiopia;Abyssinia
+DR CONGO;flag:cd;ZAIRE;-;Democratic Republic of the Congo;Zaire
+old3|WHAT WAS THIS CITY CALLED?|what was the old name of this city|🏙️|text
+ISTANBUL;flag:tr;CONSTANTINOPLE;-;Istanbul;Constantinople
+MUMBAI;flag:in;BOMBAY;-;Mumbai;Bombay
+HO CHI MINH CITY;flag:vn;SAIGON;-;Ho Chi Minh City;Saigon
+NEW YORK;flag:us;NEW AMSTERDAM;-;New York City;New Amsterdam
+TOKYO;flag:jp;EDO;-;Tokyo;Edo
+JAKARTA;flag:id;BATAVIA;-;Jakarta;Batavia
+SAINT PETERSBURG;flag:ru;LENINGRAD;-;Saint Petersburg;Leningrad
+OSLO;flag:no;CHRISTIANIA;-;Oslo;Christiania
+cap1|CAPITALS PEOPLE GET WRONG|what is the capital city|🏛️|text
+AUSTRALIA;flag:au;CANBERRA;-;Canberra;capital
+TURKEY;flag:tr;ANKARA;-;Ankara;capital
+CANADA;flag:ca;OTTAWA;-;Ottawa;capital
+BRAZIL;flag:br;BRASILIA;-;Brasília;capital
+NEW ZEALAND;flag:nz;WELLINGTON;-;Wellington;capital
+MOROCCO;flag:ma;RABAT;-;Rabat;capital
+VIETNAM;flag:vn;HANOI;-;Hanoi;capital
+SWITZERLAND;flag:ch;BERN;-;Bern;federal city|capital
+cap2|CAPITALS PEOPLE GET WRONG|what is the capital city|🗺️|text
+NIGERIA;flag:ng;ABUJA;-;Abuja;capital
+PAKISTAN;flag:pk;ISLAMABAD;-;Islamabad;capital
+KENYA;flag:ke;NAIROBI;-;Nairobi;capital
+CHINA;flag:cn;BEIJING;-;Beijing;capital
+ECUADOR;flag:ec;QUITO;-;Quito;capital
+UAE;flag:ae;ABU DHABI;-;Abu Dhabi;capital
+TANZANIA;flag:tz;DODOMA;-;Dodoma;capital
+MYANMAR;flag:mm;NAYPYIDAW;-;Naypyidaw;capital
+flag1|CAN YOU NAME THIS FLAG?|which country has this flag|🚩|flag
+?;flag:ca;CANADA;-;Flag of Canada;maple
+?;flag:br;BRAZIL;-;Flag of Brazil;
+?;flag:za;SOUTH AFRICA;-;Flag of South Africa;
+?;flag:jm;JAMAICA;-;Flag of Jamaica;
+?;flag:ph;PHILIPPINES;-;Flag of the Philippines;
+?;flag:pt;PORTUGAL;-;Flag of Portugal;
+?;flag:lk;SRI LANKA;-;Flag of Sri Lanka;
+?;flag:bt;BHUTAN;-;Flag of Bhutan;
+flag2|THESE FLAGS LOOK THE SAME|which country has this flag|🏁|flag
+?;flag:au;AUSTRALIA;-;Flag of Australia;
+?;flag:nz;NEW ZEALAND;-;Flag of New Zealand;
+?;flag:ie;IRELAND;-;Flag of Ireland;
+?;flag:ci;IVORY COAST;-;Flag of Ivory Coast;
+?;flag:id;INDONESIA;-;Flag of Indonesia;
+?;flag:pl;POLAND;-;Flag of Poland;
+?;flag:ro;ROMANIA;-;Flag of Romania;
+?;flag:td;CHAD;-;Flag of Chad;
+flag3|NAME THESE AFRICAN FLAGS|which country has this flag|🌍|flag
+?;flag:ng;NIGERIA;-;Flag of Nigeria;
+?;flag:gh;GHANA;-;Flag of Ghana;
+?;flag:ke;KENYA;-;Flag of Kenya;
+?;flag:eg;EGYPT;-;Flag of Egypt;
+?;flag:sn;SENEGAL;-;Flag of Senegal;
+?;flag:et;ETHIOPIA;-;Flag of Ethiopia;
+?;flag:ug;UGANDA;-;Flag of Uganda;
+?;flag:mz;MOZAMBIQUE;-;Flag of Mozambique;
+flag4|NAME THESE ASIAN FLAGS|which country has this flag|🌏|flag
+?;flag:jp;JAPAN;-;Flag of Japan;
+?;flag:in;INDIA;-;Flag of India;
+?;flag:my;MALAYSIA;-;Flag of Malaysia;
+?;flag:th;THAILAND;-;Flag of Thailand;
+?;flag:np;NEPAL;-;Flag of Nepal;
+?;flag:kh;CAMBODIA;-;Flag of Cambodia;
+?;flag:la;LAOS;-;Flag of Laos;
+?;flag:bn;BRUNEI;-;Flag of Brunei;
+money1|WHAT MONEY DO THEY USE?|what is the money of this country called|💵|text
+JAPAN;flag:jp;YEN;-;Japanese yen;Japan
+INDIA;flag:in;RUPEE;-;Indian rupee;India
+CHINA;flag:cn;YUAN;-;Renminbi;yuan
+SOUTH AFRICA;flag:za;RAND;-;South African rand;South Africa
+THAILAND;flag:th;BAHT;-;Thai baht;Thailand
+NIGERIA;flag:ng;NAIRA;-;Nigerian naira;Nigeria
+POLAND;flag:pl;ZLOTY;-;Polish złoty;Poland
+VIETNAM;flag:vn;DONG;-;Vietnamese đồng;Vietnam
+money2|WHAT MONEY DO THEY USE?|what is the money of this country called|💴|text
+UK;flag:gb;POUND;-;Pound sterling;United Kingdom
+PHILIPPINES;flag:ph;PESO;-;Philippine peso;Philippines
+SOUTH KOREA;flag:kr;WON;-;South Korean won;South Korea
+SWEDEN;flag:se;KRONA;-;Swedish krona;Sweden
+BRAZIL;flag:br;REAL;-;Brazilian real;Brazil
+GHANA;flag:gh;CEDI;-;Ghanaian cedi;Ghana
+MALAYSIA;flag:my;RINGGIT;-;Malaysian ringgit;Malaysia
+HUNGARY;flag:hu;FORINT;-;Hungarian forint;Hungary
+baby1|WHAT IS THE BABY CALLED?|what do you call the baby of this animal|🍼|text
+HORSE;🐴;FOAL;-;Foal;horse
+KANGAROO;🦘;JOEY;-;Kangaroo;joey
+DEER;🦌;FAWN;-;Deer;fawn
+SEAL;🦭;PUP;-;Pinniped;pup
+GOAT;🐐;KID;-;Goat;kid
+GOOSE;🪿;GOSLING;-;Goose;gosling
+SWAN;🦢;CYGNET;-;Swan;cygnet
+HEDGEHOG;🦔;HOGLET;-;Hedgehog;hoglet
+group1|WHAT IS THE GROUP CALLED?|what do you call a group of these animals|🦁|text
+LIONS;🦁;A PRIDE;-;Lion;pride
+KANGAROOS;🦘;A MOB;-;Kangaroo;mob
+GORILLAS;🦍;A TROOP;-;Gorilla;troop
+OWLS;🦉;A PARLIAMENT;-;Owl;parliament
+GIRAFFES;🦒;A TOWER;-;wikt:tower;giraffe
+ZEBRAS;🦓;A DAZZLE;-;wikt:dazzle;zebra
+FLAMINGOS;🦩;A FLAMBOYANCE;-;wikt:flamboyance;flamingo
+SHARKS;🦈;A SHIVER;-;wikt:shiver;shark
+national1|WHAT IS THE NATIONAL ANIMAL?|what is the national animal of this country|🐾|text
+INDIA;flag:in;TIGER 🐅;-;Bengal tiger;national animal
+THAILAND;flag:th;ELEPHANT 🐘;-;Elephants in Thailand;national (animal|symbol)
+CANADA;flag:ca;BEAVER 🦫;-;National symbols of Canada;beaver
+NEW ZEALAND;flag:nz;KIWI BIRD;-;Kiwi (bird);national symbol|national icon
+FRANCE;flag:fr;ROOSTER 🐓;-;Gallic rooster;France
+SOUTH AFRICA;flag:za;SPRINGBOK;-;Springbok;national animal
+INDONESIA;flag:id;KOMODO DRAGON 🦎;-;National symbols of Indonesia;Komodo
+SCOTLAND;flag:gb-sct;UNICORN 🦄;-;Unicorn;national animal|Scotland
+real1|WHAT IS THEIR REAL NAME?|what is the real name of this star|🌟|text
+THE ROCK;💪;DWAYNE JOHNSON;-;Dwayne Johnson;the Rock
+EMINEM;🎤;MARSHALL MATHERS;-;Eminem;Marshall Bruce Mathers
+RIHANNA;🎶;ROBYN FENTY;-;Rihanna;Robyn Rihanna Fenty
+DRAKE;🦉;AUBREY GRAHAM;-;Drake (musician);Aubrey Drake Graham
+BRUNO MARS;🎩;PETER HERNANDEZ;-;Bruno Mars;Peter Gene Hernandez
+THE WEEKND;🌃;ABEL TESFAYE;-;The Weeknd;Abel .*Tesfaye
+VIN DIESEL;🏎️;MARK SINCLAIR;-;Vin Diesel;Mark Sinclair
+LADY GAGA;🎭;STEFANI GERMANOTTA;-;Lady Gaga;Stefani Joanne Angelina Germanotta
+real2|WHAT IS THEIR REAL NAME?|what is the real name of this star|🎬|text
+JAY-Z;🎧;SHAWN CARTER;-;Jay-Z;Shawn Corey Carter
+KATY PERRY;🎆;KATHERYN HUDSON;-;Katy Perry;Katheryn Elizabeth Hudson
+SNOOP DOGG;🎙️;CALVIN BROADUS;-;Snoop Dogg;Calvin Cordozar Broadus
+CARDI B;💅;BELCALIS ALMANZAR;-;Cardi B;Belcalis
+NICKI MINAJ;👑;ONIKA MARAJ;-;Nicki Minaj;Onika Tanya Maraj
+PITBULL;🕶️;ARMANDO PEREZ;-;Pitbull (rapper);Armando Christian P
+ELTON JOHN;🎹;REGINALD DWIGHT;-;Elton John;Reginald Kenneth Dwight
+JACKIE CHAN;🥋;CHAN KONG-SANG;-;Jackie Chan;Chan Kong-sang
+born1|WHERE WERE THEY BORN?|which country was this star born in|👶|country
+RYAN REYNOLDS;🎬;CANADA;ca;Ryan Reynolds;Vancouver
+ELON MUSK;🚀;SOUTH AFRICA;za;Elon Musk;Pretoria
+SHAKIRA;💃;COLOMBIA;co;Shakira;Barranquilla
+BRUCE WILLIS;🎥;GERMANY;de;Bruce Willis;Idar-Oberstein
+MILA KUNIS;🎭;UKRAINE;ua;Mila Kunis;Chernivtsi
+EMMA WATSON;🪄;FRANCE;fr;Emma Watson;Paris
+KEANU REEVES;🕶️;LEBANON;lb;Keanu Reeves;Beirut
+NICOLE KIDMAN;🎞️;USA;us;Nicole Kidman;Honolulu
+born2|WHERE WERE THEY BORN?|which country was this star born in|🌍|country
+JIM CARREY;🤪;CANADA;ca;Jim Carrey;Newmarket
+RIHANNA;🎶;BARBADOS;bb;Rihanna;Barbados
+ARNOLD SCHWARZENEGGER;💪;AUSTRIA;at;Arnold Schwarzenegger;Thal
+CHARLIZE THERON;🎬;SOUTH AFRICA;za;Charlize Theron;Benoni
+PEDRO PASCAL;🎥;CHILE;cl;Pedro Pascal;Santiago
+RUSSELL CROWE;⚔️;NEW ZEALAND;nz;Russell Crowe;Wellington
+MEL GIBSON;🎞️;USA;us;Mel Gibson;Peekskill
+FREDDIE MERCURY;🎤;TANZANIA;tz;Freddie Mercury;Zanzibar
+place1|WHERE IN THE WORLD IS IT?|which country is this famous place in|🗺️|country
+TAJ MAHAL;🕌;INDIA;in;Taj Mahal;Agra
+MACHU PICCHU;⛰️;PERU;pe;Machu Picchu;
+CHICHEN ITZA;☀️;MEXICO;mx;Chichen Itza;
+BURJ KHALIFA;🏙️;UAE;ae;Burj Khalifa;Dubai
+ANGKOR WAT;🛕;CAMBODIA;kh;Angkor Wat;
+PETRA;🏜️;JORDAN;jo;Petra;
+KILIMANJARO;🏔️;TANZANIA;tz;Mount Kilimanjaro;Tanzania
+EASTER ISLAND;🗿;CHILE;cl;Easter Island;
+planet1|WHICH PLANET IS IT?|which planet is it|🪐|text
+THE BIGGEST;🏆;JUPITER;-;Jupiter;largest planet
+THE RED ONE;🔴;MARS;-;Mars;Red Planet
+THE SMALLEST;🤏;MERCURY;-;Mercury (planet);smallest planet
+THE HOTTEST;🔥;VENUS;-;Venus;hottest planet
+MOST MOONS;🌙;SATURN;-;Moons of Saturn;most
+STRONGEST WINDS;🌪️;NEPTUNE;-;Neptune;strongest .*winds
+COLDEST AIR;🥶;URANUS;-;Uranus;coldest
+LONGEST DAY;⏳;VENUS;-;Venus;slow|243
+record1|WHICH ANIMAL HOLDS THE RECORD?|which animal is it|🏅|text
+FASTEST RUNNER;🏃;CHEETAH 🐆;-;Cheetah;fastest land animal
+TALLEST;📏;GIRAFFE 🦒;-;Giraffe;tallest
+BIGGEST EVER;🏋️;BLUE WHALE 🐋;-;Blue whale;largest animal
+BIGGEST CAT;🐾;TIGER 🐅;-;Tiger;largest living cat|largest
+BIGGEST BIRD;🪶;OSTRICH;-;Common ostrich;largest living bird|largest
+FASTEST DIVER;💨;PEREGRINE FALCON 🦅;-;Peregrine falcon;fastest
+BIGGEST FISH;🌊;WHALE SHARK 🦈;-;Whale shark;largest
+BIGGEST LIZARD;🦖;KOMODO DRAGON 🦎;-;Komodo dragon;largest
+count1|HOW MANY ARE THERE?|how many are there|🔢|text
+OLYMPIC RINGS;🏅;5;-;Olympic symbols;five interlocking rings|five
+GUITAR STRINGS;🎸;6;-;Guitar;six strings
+HEARTS OF AN OCTOPUS;🐙;3;-;Octopus;three hearts
+HOLES ON A GOLF COURSE;⛳;18;-;Golf course;18
+CARDS IN A DECK;🃏;52;-;Standard 52-card deck;52
+SQUARES ON A CHESS BOARD;♟️;64;-;Chessboard;64
+PIANO KEYS;🎹;88;-;Piano;88
+COUNTRIES IN AFRICA;🌍;54;-;Africa;54
+body1|HOW MANY DO YOU HAVE?|how many does an adult body have|🦴|text
+TEETH;🦷;32;-;Human tooth;32
+CHAMBERS IN THE HEART;🫀;4;-;Heart;four chambers
+BONES IN ONE HAND;✋;27;-;Hand;27 bones
+RIBS;🥩;24;-;Rib cage;24|twelve pairs|12 pairs
+BONES IN ONE FOOT;🦶;26;-;Foot;26 bones
+CHROMOSOMES IN A CELL;🧬;46;-;Chromosome;46
+LOBES IN THE LUNGS;🫁;5;-;Lung;three lobes
+ALL BONES TOGETHER;🦴;206;-;Human skeleton;206
+fear1|WHAT ARE THEY AFRAID OF?|what is this the fear of|😱|text
+ARACHNOPHOBIA;😱;SPIDERS 🕷️;-;Arachnophobia;spiders
+ACROPHOBIA;😨;HEIGHTS ⛰️;-;Acrophobia;heights
+COULROPHOBIA;😰;CLOWNS 🤡;-;Fear of clowns;clowns
+OPHIDIOPHOBIA;🫣;SNAKES 🐍;-;Ophidiophobia;snakes
+CYNOPHOBIA;😬;DOGS 🐕;-;Cynophobia;dogs
+GLOSSOPHOBIA;😶;PUBLIC SPEAKING 🎤;-;Glossophobia;public speaking
+NOMOPHOBIA;😵;NO PHONE 📵;-;Nomophobia;mobile phone
+TRISKAIDEKAPHOBIA;🙀;NUMBER 13;-;Triskaidekaphobia;13
+owner1|WHO OWNS IT?|which company owns it|🤝|text
+YOUTUBE;▶️;GOOGLE;-;YouTube;owned by Google|Google
+WHATSAPP;💬;META;-;WhatsApp;Meta Platforms
+LINKEDIN;💼;MICROSOFT;-;LinkedIn;Microsoft
+PIXAR;💡;DISNEY;-;Pixar;Disney
+TWITCH;🎮;AMAZON;-;Twitch (service);Amazon
+MINECRAFT;⛏️;MICROSOFT;-;Minecraft;Microsoft
+ROLLS-ROYCE CARS;🚘;BMW;-;Rolls-Royce Motor Cars;BMW
+JAGUAR;🐆;TATA MOTORS, INDIA;-;Jaguar Land Rover;Tata Motors
+top1|WHO GROWS THE MOST?|which country grows the most of it|🌱|country
+COFFEE;☕;BRAZIL;br;List of countries by coffee production;Brazil
+TEA;🍵;CHINA;cn;List of countries by tea production;China
+COCOA;🍫;IVORY COAST;ci;List of countries by cocoa production;Ivory Coast|Côte d'Ivoire
+BANANAS;🍌;INDIA;in;Banana;India .{0,200}(largest|leading|world)|(largest|leading) .{0,200}India
+AVOCADOS;🥑;MEXICO;mx;List of countries by avocado production;Mexico
+OLIVES;🫒;SPAIN;es;Olive;Spain
+POTATOES;🥔;CHINA;cn;List of countries by potato production;China
+MAPLE SYRUP;🍁;CANADA;ca;Maple syrup;Canada|Quebec
+hello1|HOW DO THEY SAY HELLO?|how do people there say hello|👋|text
+SPAIN;flag:es;HOLA;-;wikt:hola;hello
+ITALY;flag:it;CIAO;-;wikt:ciao;hello|hi
+INDIA;flag:in;NAMASTE;-;Namaste;greeting
+TURKEY;flag:tr;MERHABA;-;wikt:merhaba;hello
+PHILIPPINES;flag:ph;KUMUSTA;-;wikt:kumusta;hello|how are you
+SOUTH KOREA;flag:kr;ANNYEONG;-;wikt:안녕;hello|hi
+SOUTH AFRICA (ZULU);flag:za;SAWUBONA;-;wikt:sawubona;hello
+JAPAN;flag:jp;KONNICHIWA;-;wikt:konnichiwa;hello|good day|good afternoon|こんにちは
+thanks1|HOW DO THEY SAY THANK YOU?|how do people there say thank you|🙏|text
+FRANCE;flag:fr;MERCI;-;wikt:merci;thank
+SPAIN;flag:es;GRACIAS;-;wikt:gracias;thank
+GERMANY;flag:de;DANKE;-;wikt:danke;thank
+PHILIPPINES;flag:ph;SALAMAT;-;wikt:salamat;thank
+RUSSIA;flag:ru;SPASIBO;-;wikt:спасибо;thank
+KENYA;flag:ke;ASANTE;-;wikt:asante;thank
+INDONESIA;flag:id;TERIMA KASIH;-;wikt:terima kasih;thank
+JAPAN;flag:jp;ARIGATO;-;wikt:ありがとう;thank

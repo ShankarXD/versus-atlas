@@ -45,6 +45,15 @@ elif K=='pens':
     W=0 if sc[0]>sc[1] else 1
     slot(q['win']+.2,q['fin']-.3,f'final result: {[a,b][W]} wins {max(sc)} to {min(sc)}. The big reveal.',f'{[a,b][W]} wins it, {max(sc)} to {min(sc)}!')
     slot(q['fin']+.3,TL['end']-.8,f"all five results are on screen now. Ask the question on screen in your own words: {' '.join(T['ask']).lower()}",low(' '.join(T['ask'])).capitalize())
+elif K=='quiz':
+    T['next']=T.get('next','').replace(' VS ',' AGAINST ');Q=T['rows'];q=M;nm=lambda s:name(s) if not re.search(r'\d',s) else s.lower()
+    slot(.2,q['st'][0]-.05,f"say the question of this quiz in your own words, very short: {T['q']}?",f"{up(T['q'])}?")
+    for i,x in enumerate(Q):
+        end=q['st'][i+1] if i+1<len(Q) else q['fin'];it=nm(x['n']) if x['n']!='?' else ['this one','and this','number three','next','halfway, this one','and now','almost done','last one'][i%8]
+        if x['n']=='?': slot(q['st'][i]+.05,q['rv'][i]-.1,'only say: '+it+'?',up(it)+'?')
+        else: S.append(dict(at=round((q['st'][i]+.05)*B,2),room=round((q['rv'][i]-q['st'][i]-.15)*B,2),facts=f'the thing is {it}. Only say its name as a question, nothing else.',fb=up(it)+'?',must=it))
+        a=nm(x['a']);S.append(dict(at=round(q['rv'][i]*B,2),room=round((end-q['rv'][i]-.05)*B,2),facts=f'the answer for {it}: {a}. Say the answer, and if there is room one or two words of reaction. Never add a fact.',fb=a+'.',must=a))
+    slot(q['fin']+.2,TL['end']-.5,'ask how many of the eight they got'+(f". Then say that tomorrow it is {name(T['next'])}" if T.get('next') else ''),'So, how many did you get?'+(f" Tomorrow: {name(T['next']).rstrip('?')}." if T.get('next') else ''))
 elif K=='versus':
     a,b=[name(x['n']) for x in T['vs']];rd=T['rounds'];P=TL['passes'];L=P[1]-P[0] if len(P)>1 else 10;win=TL['big'][-1];sc=[0,0]
     slot(.3,P[0]+2.6,f'{a} against {b}, {len(rd)} rounds.{" It is about which one more people look up on Wikipedia." if "WIKIPEDIA" in T["sub"] else ""} Open with this true surprise: {HK}. Say both names, it is a fight. Do not say who wins.',f'{a} or {b}? {up(HK)}.')
@@ -77,7 +86,9 @@ else:
         slot(p2,g1-.2,f'second place: {N[1]} with {V[1]}.',f'Second, {N[1]}, with {V[1]}.')
         slot(g1+.3,fin-.5,f'number one: {N[0]} with {V[0]}. {fx[0]}. Build up for a second, then the name.',f'And number one... {N[0]}! {V[0]}.')
         slot(fin+.3,TL['end']-.8,'the list of places four to ten appears now. '+('Tell people to find their own country on the list, and ask where it is.' if all(x.get('cc') and not x.get('person') for x in it) else 'Ask who on the list is placed too low.'),'Now find yours on the list.' if all(x.get('cc') and not x.get('person') for x in it) else 'So who is way too low here?')
-for s in S: s['max']=max(4,int(s['room']*(2.25 if K=='versus' else 2.7)))
+if T.get('next'): T['next']=T['next'].replace(' VS ',' AGAINST ')
+if T.get('next') and K!='quiz': S[-1]['facts']+=f". End with: tomorrow, {name(T['next'])}";S[-1]['fb']+=f" Tomorrow: {name(T['next']).rstrip('?')}."
+for s in S: s['max']=max(len(s['fb'].split()) if s.get('must') else 4,int(s['room']*(2.25 if K=='versus' else 2.7)))
 def script():
     if not speech.KEY: return None
     p=f"""You are the voice of a fast comparison video: "{T['title']} {T['sub']}". You talk like a quick, funny friend who cannot believe these numbers, never like an advert or a news reader. Short spoken sentences, contractions, small reactions like "wait", "no way", "okay". Vary how each line starts. Round long numbers the way people say them only if the result is still true ("almost 60 million"), or keep them exact. Never say "round one", "round two" or read out the score each time: react to the number itself, compare the two in a funny or vivid way, and make each line a different shape. The listener may not be looking at the screen, so every line must say in plain words what is being compared ("in average pay", "for how many people do it"): a line like "Pilot at two hundred thousand wins" is bad, "Average pay? Pilots clear almost a hundred grand more" is good when it is true. Speak about people, places and jobs the natural way, plural where a person would ("pilots", "dentists"). End with a question somebody would really want to answer. Tease the loser kindly. Never suggest cheating, rigging or crime, and never insult a person or a country. Use only the facts given: every figure must be one of these, said correctly (381,530 is "three hundred eighty-one thousand", never "thirty-eight"), no sums of your own, no other numbers, no reasons or explanations that are not given.
@@ -90,14 +101,14 @@ Write one line for each moment. Never go over the word limit.
     lite=[m for m in z if 'lite' in m];full=[m for m in z if 'lite' not in m];best=None
     for m in full[:2]+lite[:2]+full[2:3]+lite[2:]:
         try:
-            r=json.load(urllib.request.urlopen(urllib.request.Request(f'{speech.G}/{m}:generateContent',json.dumps(dict(contents=[dict(parts=[dict(text=p)])],generationConfig=dict(temperature=1,responseMimeType='application/json',maxOutputTokens=6000))).encode(),{'Content-Type':'application/json','x-goog-api-key':speech.KEY}),timeout=90))
+            r=json.load(urllib.request.urlopen(urllib.request.Request(f'{speech.G}/{m}:generateContent',json.dumps(dict(contents=[dict(parts=[dict(text=p)])],generationConfig=dict(temperature=1,responseMimeType='application/json',maxOutputTokens=9000))).encode(),{'Content-Type':'application/json','x-goog-api-key':speech.KEY}),timeout=90))
             L=json.loads(''.join(q.get('text','') for q in r['candidates'][0]['content']['parts'] if not q.get('thought')))['lines']
         except Exception as e: print('  script',m[7:],repr(e)[:90].replace(speech.KEY,'***'));continue
         if len(L)!=len(S): continue
         out=[];bad=0
         for l,s in zip(L,S):
             l=re.sub(r'\s+',' ',re.sub(r'[*_#"“”]','',str(l)).replace('—',', ').replace('–',', ').replace('’',"'")).strip();facts=s['facts']+' '+T['title']+' '+T['sub']
-            ok=len(l.split())<=s['max']+2 and numcheck.true(l,facts)
+            ok=len(l.split())<=s['max']+2 and numcheck.true(l,facts) and s.get('must','').lower() in l.lower()
             bad+=not ok;out.append(l if ok else s['fb'])
         print('  script',m[7:],'replaced',bad,'of',len(L))
         if best is None or bad<best[0]: best=(bad,out)

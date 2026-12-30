@@ -28,7 +28,9 @@ function art(t,still){NOW=still?9:t;const hit=[0,1,2,3].slice(0,it.length).map(i
  x.restore()}
 const edge=[...Array(25)].map(()=>R()*46-23),HOLD=1.35,RIP=.26;
 const d0=window.draw;
-window.draw=f=>{const t=f/FPS;if(t>=HOLD+RIP)return d0(f);d0(f);const k=ss((t-HOLD)/RIP);if(k<=0){art(t);return done()}
+// the last seconds tell what comes tomorrow
+const next=f=>{const e=(f-(window.TL.frames-3.4*FPS))/FPS;if(!topic.next||e<0)return;const q=eo(cl(e/.35)),y=1330;x.save();x.globalAlpha=q;x.translate(0,(1-q)*80);strip('TOMORROW',540,y-118,70,INK,'#fff',.012,'center');strip(topic.next,540,y,fit(topic.next,96,880),MARK,INK,-.014,'center');x.restore();x.globalAlpha=1};
+window.draw=f=>{const t=f/FPS;if(t>=HOLD+RIP){const r=d0(f);if(!topic.next||f<window.TL.frames-3.4*FPS)return r;next(f);return done()}d0(f);const k=ss((t-HOLD)/RIP);if(k<=0){art(t);return done()}
  const [c,q]=cv(W,H);const live=x.getImageData(0,0,W,H);art(t);q.drawImage(x.canvas,0,0);x.putImageData(live,0,0); // torn in two along a rough edge
  for(const s of[-1,1]){x.save();x.translate(s*k*k*760,s*k*60);x.rotate(s*k*.16);x.beginPath();x.moveTo(s<0?-80:W+80,-80);for(let i=0;i<25;i++)x.lineTo(610-i*6+edge[i],i*82-20);x.lineTo(s<0?-80:W+80,H+80);x.closePath();x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=30;x.fillStyle='#fff';x.fill();x.shadowColor='transparent';x.clip();x.drawImage(c,s*9,0);x.restore()}return done()};
 window.cover=()=>{art(0,1);return done()};window.ready2=1;

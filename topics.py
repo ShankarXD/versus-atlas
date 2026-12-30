@@ -305,6 +305,8 @@ def build(sp):
         row=next(r for r in OW if r[0]==sp['i']);i=sp['i']
         d=S.owid(EN,i[2:]) if i[:2]=='E:' else S.owid(CO,i[2:]) if i[:2]=='C:' else S.owid(GR%i,None)
         return by_country(d,row,sp['r'],'Our World in Data',sd)
+    if k=='gu':
+        import guess;return guess.build(sp,sd,sys.modules[__name__])
     if k in('gr','so'):
         import legends as LG;return LG.GO[k](sp,sd,sys.modules[__name__])
     if k in TR.GO: return TR.GO[k](sp,sd,sys.modules[__name__])
