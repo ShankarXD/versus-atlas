@@ -17,6 +17,7 @@ def call(method,url,data=None,headers=(),file=None,t=300):
     except Exception: raise RuntimeError(clean(f'bad reply {r.returncode} {r.stdout[:200]} {r.stderr[:200]}'))
     if isinstance(j,dict) and 'error' in j: raise RuntimeError(clean(json.dumps(j['error'])[:500]))
     return j
+import bare
 def retry(f,n=3):
     for i in range(n):
         try: return f()
@@ -25,7 +26,7 @@ def retry(f,n=3):
             if i==n-1 or '"code": 190' in str(e) or '"code": 368' in str(e): raise
             time.sleep(20*(i+1))
 def facebook(mp4,c):
-    size=os.path.getsize(mp4)
+    size=os.path.getsize(bare.bare(mp4))
     def up():
         s=call('POST',f'{API}/{PAGE}/video_reels',dict(upload_phase='start',access_token=TOK))
         call('POST',f"https://rupload.facebook.com/video-upload/{CFG['graph_version']}/{s['video_id']}",headers=[f'Authorization: OAuth {TOK}','offset: 0',f'file_size: {size}','Content-Type: application/octet-stream'],file=mp4);return s['video_id']
@@ -67,8 +68,8 @@ def instagram(mp4,c,ig,thumb):
         f='out/ig0.mp4' if n==0 else 'out/ig1.mp4'
         try:
             if not os.path.exists(f) or os.path.getmtime(f)<os.path.getmtime(mp4): subprocess.run(base+(['-c:v','copy'] if n==0 else ['-c:v','libx264','-preset','medium','-crf','21','-maxrate','8M','-bufsize','16M','-profile:v','high','-level','4.2','-pix_fmt','yuv420p','-bf','2','-g','120','-flags','+cgop'])+end+[f],check=True,timeout=1500)
-            return f
-        except Exception as e: print('  instagram copy as it is:',clean(e)[:120],flush=True);return mp4
+            return bare.bare(f)
+        except Exception as e: print('  instagram copy as it is:',clean(e)[:120],flush=True);return bare.bare(mp4)
     def link(f):
         m=call('POST',f'{API}/{ig}/media',dict(media_type='REELS',is_ai_generated='true',video_url=public(f,'reel.mp4'),caption=(c['text']+'\n\n'+' '.join(c['tags'].split()[:5]))[:2150],share_to_feed='true',thumb_offset=thumb,access_token=TOK));return m['id']
     def up(mp4):
