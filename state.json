@@ -347,9 +347,17 @@
 "facebook": "1736354608060887",
 "instagram": "18004702515028524",
 "cover": 1
+},
+"10-4": {
+"topic": "WHAT SERVICE WORKERS EARN IN THE USA, PER YEAR",
+"made": "2027-01-01T17:01-05:00",
+"at": "2027-01-01T17:30-05:00",
+"facebook": "1526939382897666",
+"instagram": "18141269089784844",
+"cover": 1
 }
 },
-"reserve": 2,
+"reserve": 3,
 "cards": {
 "extra-3-6": {
 "topic": "MOST CO2 FROM WHAT WE BUY IN THE G20",
@@ -1236,6 +1244,10 @@
 "GOAT RACE: RONALDINHO, ZICO, R9 RONALDO, PEL\u00c9": [
 52,
 "2027-01-01"
+],
+"USA VS SOUTH AFRICA COUNTRY BATTLE": [
+85,
+"2027-01-01"
 ]
 },
 "lock": [
@@ -1245,6 +1257,7 @@
 "10-2",
 "10-4",
 "11-1",
-"11-2"
+"11-2",
+"11-4"
 ]
 }
