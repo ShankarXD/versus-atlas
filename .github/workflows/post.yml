@@ -44,7 +44,7 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           which ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
-          pip install -q -r requirements.txt; bash fetch.sh
+          pip install -q -r requirements.txt; bash fetch.sh; python3 kit.py get || true
           git config user.name "versus-atlas-bot"; git config user.email "bot@users.noreply.github.com"
       - name: Make and post
         if: steps.check.outputs.go == '1'

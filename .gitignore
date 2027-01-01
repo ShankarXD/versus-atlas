@@ -9,3 +9,5 @@ samp.py
 fetch*.py
 *.onnx
 *.bin
+soundkit/
+soundkit.tar

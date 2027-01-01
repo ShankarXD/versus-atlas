@@ -6,6 +6,46 @@ from scipy.io import wavfile
 TL=json.load(open(sys.argv[1]));SR=44100;B=60/TL['bpm'];end=TL['end'];n=int((end*B+.05)*SR);sd=TL['seed'];R=np.random.default_rng(sd)
 D=np.zeros(n);M=np.zeros(n);FX=np.zeros(n);duck=np.ones(n)
 tt=lambda d:np.arange(int(d*SR))/SR
+def real():
+    """real music and recorded effects from the sound kit, cut to the same beats: the track's strongest moment falls on the last big one of the reel"""
+    import os,kit
+    from scipy.signal import sosfiltfilt
+    if not kit.ready(): return False
+    try: K=json.load(open(sys.argv[1].replace('.tl.json','.json'))).get('template','')
+    except Exception: K=''
+    G=dict(quiz=['fun'],goat=['stad','phonk'],pens=['stad']).get(K,['duel','duel','phonk'] if sd%3 else ['phonk','stad']);dur=n/SR;big=[a*B for a in TL['big']];P=big[-1] if big else dur*.8
+    x,m=kit.bed(G,sd,dur,bpm=TL['bpm'],peak=P,sr=SR,tail=.5)
+    if x is None: return False
+    x=np.pad(x[:n],((0,n-len(x[:n])),(0,0)));t=np.arange(n)/SR;L=lambda y,w=.05:np.sqrt(max(np.convolve((y**2).mean(1)[::16],np.ones(max(1,int(w*SR/16)))/max(1,int(w*SR/16)),'same').max(),1e-12))
+    env=np.sqrt(np.convolve((x**2).mean(1)[::64],np.ones(SR//64)/(SR//64),'same')+1e-12);x*=.17/np.percentile(env,80);hp=sosfiltfilt(butter(2,260,'high',fs=SR,output='sos'),x,axis=0)
+    for a,z in TL['rolls']: # before a big moment the bass leaves, then it all falls back in
+        a,z=max(a*B,z*B-3.2),z*B;u=np.clip((t-a)/max(.2,z-a),0,1)*(t<z);x=x*(1-.85*u[:,None])+hp*(.85*u[:,None])
+    o=np.zeros((n,2));last={}
+    def add(name,at,g,cut=None,k=0,to=None):
+        q=kit.fx(name,int(at*7)+k+sd,SR)
+        if not q or at<0 or at>dur-.05: return
+        if at-last.get(name,-9)<.09: return
+        last[name]=at;y,sy=q;y=y if not to else kit.stretch(y,len(y)/SR/to,SR)
+        if cut: y=y[:int(cut*SR)].copy();f=int(min(.12,cut/3)*SR);y[-f:]*=np.linspace(1,0,f)[:,None]
+        y=y*(.17*10**(g/20)/L(y));i=int((at-(sy if not to else sy*to/(len(q[0])/SR)))*SR);y=y[max(0,-i):];i=max(0,i);y=y[:n-i];o[i:i+len(y)]+=y
+    add('hit',0,-1)
+    for a in TL['passes']: add('whoosh',a*B,-6)
+    for a in TL['hits']: add('hit',a*B,-4)
+    for j,a in enumerate(big): add('big',a,1 if a==P else -2);add('sub',a,-4)
+    for a,z in TL['rolls']:
+        d=(z-a)*B
+        if d>.6: add('riser4' if d>3 else 'riser2' if d>1.4 else 'riser1',z*B,-5)
+    FX2=dict(kick=('hit',0),bonk=('fail',-2),post=('crack',-3),glove=('tap',0),net=('swish',-2),whoosh=('whoosh',-4),slam=('big',-2),twinkle=('twinkle',-3),tick=('tick',-8),scratch=('scratch',-3),whistle=('whistle',-6),crowd=('cheer',-3))
+    for a,k in TL.get('fx',[]):
+        if k in FX2: add(FX2[k][0],a*B,FX2[k][1],{'crowd':2.8,'scratch':.55,'whistle':.8,'tick':.2}.get(k))
+        else: y=fx_(k);y=np.stack([y,y],1);y=y*(.17*.7/L(y));i=int(max(0,a)*B*SR);y=y[:n-i];o[i:i+len(y)]+=y
+    if K=='quiz':
+        for a,k in TL.get('fx',[]):
+            if k=='scratch': add('ding',a*B+.5,-5)
+    add('sting',dur-2*B,-7)
+    f=int(.35*SR);x[-f:]*=np.linspace(1,0,f)[:,None];o[-f:]*=np.linspace(1,0,f)[:,None]
+    wavfile.write(sys.argv[2].replace('.wav','.m.wav'),SR,x.astype(np.float32));wavfile.write(sys.argv[2].replace('.wav','.x.wav'),SR,o.astype(np.float32))   # narr.py mixes them with the voice
+    wavfile.write(sys.argv[2],SR,(np.clip(kit.master(x+o,SR),-1,1)*32767).astype(np.int16));print('music',m['id'],m['bpm'],'x',m['rate'],flush=True);return True
 def filt(x,f,k):return sosfilt(butter(2,f,k,fs=SR,output='sos'),x)
 def put(b,at,x,g=1):
     i=int(at*B*SR)
@@ -70,6 +110,7 @@ def fx_(k):
     if k=='whistle': t=tt(.75);return np.sin(2*np.pi*(2350*t+1.6*np.sin(2*np.pi*32*t)))*np.minimum(1,t*60)*np.minimum(1,(.75-t)*30)*(.75+.25*np.sin(2*np.pi*32*t))*.45
     if k=='crowd': return crowd()
     if k=='bleat': return bleat(f0=390+R.random()*110)
+if real(): sys.exit()
 SX=np.zeros(n)
 for a,k in TL.get('fx',[]): put(SX,max(0,a),fx_(k),dict(crowd=.42,bleat=.75,whistle=.6,bonk=1.15,kick=1.05,post=.8).get(k,.8))
 put(M,end-2,brass([mid(roots[0]+x) for x in(0,12,19)],2*B),1);put(FX,end-2,boom(1.2),1)

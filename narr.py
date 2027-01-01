@@ -144,11 +144,20 @@ def fader(spans,n,low,SR=44100,down=.32,up=.75,hold=.55):
     for a,b in S: g=np.minimum(g,1-(1-low)*sm((t-(a-down))/down)*(1-sm((t-b-.12)/up)))
     return g
 spans=[]
+import kit
+mus,efx=[f'out/{ID}.{k}.wav' for k in 'mx'];real=kit.ready() and os.path.exists(mus)
 m,_=sf.read(f'out/{ID}.wav');m=m if m.ndim>1 else np.stack([m,m],1);n=len(m);v=np.zeros(n);free=0
 for i,(s,q) in enumerate(zip(S,C)):
     loud=np.where(np.convolve(np.abs(q),np.ones(480)/480,'same')>.008)[0]
     if len(loud): q=q[max(0,loud[0]-240):loud[-1]+1200]
     at=max(s['at'],free+.05);room=max(1.0,(S[i+1]['at'] if i+1<len(S) else END-.3)-at-.08);d=len(q)/speech.SR;sp=min(1.3,max(1,d/room));sf.write('out/_n.wav',q/np.abs(q).max()*.8,speech.SR)
-    subprocess.run(['ffmpeg','-y','-v','error','-i','out/_n.wav','-af',f'atempo={sp:.3f},aresample={SR}','out/_m.wav'],check=True);q,_=sf.read('out/_m.wav');q=q*(.13/np.sqrt((q**2).mean()));q=np.tanh(q*1.3)/1.2;j=int(at*SR);q=q[:max(0,n-j)];v[j:j+len(q)]+=q;free=at+len(q)/SR;spans.append((at,free))
+    if real: g=np.gcd(speech.SR,SR);from_=kit.stretch(np.stack([q,q],1)/np.abs(q).max()*.8,sp,speech.SR)[:,0];from scipy.signal import resample_poly;sf.write('out/_m.wav',resample_poly(from_,SR//g,speech.SR//g),SR)
+    else: subprocess.run(['ffmpeg','-y','-v','error','-i','out/_n.wav','-af',f'atempo={sp:.3f},aresample={SR}','out/_m.wav'],check=True)
+    q,_=sf.read('out/_m.wav');q=q*(.13/np.sqrt((q**2).mean()));q=np.tanh(q*1.3)/1.2;j=int(at*SR);q=q[:max(0,n-j)];v[j:j+len(q)]+=q;free=at+len(q)/SR;spans.append((at,free))
     if sp>1.05: print(f'   line {i+1} sped up {sp:.2f}')
+if real: # studio voice, music glides under it, effects stay alive, one clean master
+    v=kit.polish(v,SR);mu,ex=[sf.read(f,always_2d=True)[0][:n] for f in(mus,efx)];R_=np.random.default_rng(3);h=R_.normal(size=(int(.4*SR),2))*np.exp(-np.arange(int(.4*SR))/SR*12)[:,None];h/=np.sqrt((h**2).sum(0))
+    from scipy.signal import oaconvolve
+    wet=np.stack([oaconvolve(v,h[:,c])[:n] for c in(0,1)],1)*.035;low=10**(-9.5/20);o=mu*(fader(spans,n,low,down=.25,up=.55,hold=.35)[:,None])+ex*(fader(spans,n,10**(-4.5/20),down=.15,up=.4,hold=.3)[:,None])+v[:,None]+wet
+    sf.write(f'out/{ID}.wav',kit.master(o,SR),SR);json.dump([dict(at=s['at'],t=s['t']) for s in S],open(f'out/{ID}.say.json','w'));print('narrated by',voice if r else v if isinstance(v,str) else 'backup voice','| studio mix');sys.exit()
 duck=fader(spans,n,.20,down=.28,up=.6,hold=.3);o=m*.8*duck[:,None]+v[:,None]*1.35;o=np.tanh(o*1.05);o*=.84/np.abs(o).max();sf.write(f'out/{ID}.wav',o,SR);json.dump([dict(at=s['at'],t=s['t']) for s in S],open(f'out/{ID}.say.json','w'));print('narrated by',voice if r else v if isinstance(v,str) else 'backup voice')
