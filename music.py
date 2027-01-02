@@ -26,7 +26,7 @@ def real():
         if not q or at<0 or at>dur-.05: return
         if at-last.get(name,-9)<.09: return
         last[name]=at;y,sy=q;y=y if not to else kit.stretch(y,len(y)/SR/to,SR)
-        if cut: y=y[:int(cut*SR)].copy();f=int(min(.12,cut/3)*SR);y[-f:]*=np.linspace(1,0,f)[:,None]
+        if cut: y=y[:int(cut*SR)].copy();f=min(len(y),int(min(.12,cut/3)*SR));y[-f:]*=np.linspace(1,0,f)[:,None]
         y=y*(.17*10**(g/20)/L(y));i=int((at-(sy if not to else sy*to/(len(q[0])/SR)))*SR);y=y[max(0,-i):];i=max(0,i);y=y[:n-i];o[i:i+len(y)]+=y
     add('hit',0,-1)
     for a in TL['passes']: add('whoosh',a*B,-6)
