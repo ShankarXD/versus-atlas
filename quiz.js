@@ -40,4 +40,7 @@ function paint(t,cover){const sh=RV.reduce((m,s)=>{const e=t-s-SCR;return e>=0&&
  });
  if(t<FIN||cover)head(TL2,cover?9:cl((t+.45)/.6)*1);else{const q=cl((t-FIN)/.5);head(topic.next?['HOW MANY DID YOU GET?','TOMORROW: '+topic.next]:['HOW MANY','DID YOU GET?'],q)}
  x.globalAlpha=.75;x.font='700 34px Barlow';x.textAlign='center';x.fillStyle='#fff';x.fillText('VERSUS ATLAS',540,Y0+CH+52);x.globalAlpha=1;x.restore()}
-window.draw=f=>{paint(f/FPS);return done()};window.cover=()=>{paint(0,1);return done()};window.ready=1;window.ready2=1;
+// every answer gets a picture of its own for a moment
+function answer(t){const i=RV.findLastIndex(s=>t>=s+SCR+.12);if(i<0||t>RV[i]+SCR+1.42||t>=FIN)return;const r=Q[i],m=IM[i],e=t-RV[i]-SCR-.12,z=back(cl(e/.28))*(1+.03*e);x.save();x.globalAlpha=1;x.drawImage(bgc,0,0);x.translate(540,960);x.scale(z,z);x.translate(-540,-960);
+ const im=m.f||m.e||m.l,fl=m.f||(!m.e&&r.cc),w=fl?640:430,h=fl?480:430;x.fillStyle=fl?'#fff':'rgba(0,0,0,0)';x.fillRect(540-w/2-12,700-h/2-12,w+24,h+24);if(im)x.drawImage(im,540-w/2,700-h/2,w,h);if(r.n!='?')say(r.n,540,390,96,900,'#fff');say(r.a,540,1180,190,960,INK,-.02,PAL[2]);x.restore()}
+window.draw=f=>{paint(f/FPS);answer(f/FPS);return done()};window.cover=()=>{paint(0,1);return done()};window.ready=1;window.ready2=1;
