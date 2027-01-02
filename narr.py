@@ -53,7 +53,7 @@ elif K=='quiz':
         if x['n']=='?': slot(q['st'][i]+.05,q['rv'][i]-.1,'only say: '+it+'?',up(it)+'?')
         else: S.append(dict(at=round((q['st'][i]+.05)*B,2),room=round((q['rv'][i]-q['st'][i]-.15)*B,2),facts=f'the thing is {it}. Only say its name as a question, nothing else.',fb=up(it)+'?',must=it))
         a=nm(x['a']);S.append(dict(at=round(q['rv'][i]*B,2),room=round((end-q['rv'][i]-.05)*B,2),facts=f'the answer for {it}: {a}. Say the answer, and if there is room one or two words of reaction. Never add a fact.',fb=a+'.',must=a))
-    slot(q['fin']+.2,TL['end']-.5,'ask how many of the eight they got'+(f". Then say that tomorrow it is {name(T['next'])}" if T.get('next') else ''),'So, how many did you get?'+(f" Tomorrow: {name(T['next']).rstrip('?')}." if T.get('next') else ''))
+    slot(q['fin']+.2,TL['end']-.5,'ask how many of the eight they got, then say what the number means: all eight is genius, six or seven is sharp, three to five is normal, less means watch it again'+(f". Then say that tomorrow it is {name(T['next'])}" if T.get('next') else ''),'So, how many did you get? All eight is genius. Less than three? Watch it again.'+(f" Tomorrow: {name(T['next']).rstrip('?')}." if T.get('next') else ''))
 elif K=='versus':
     a,b=[name(x['n']) for x in T['vs']];rd=T['rounds'];P=TL['passes'];L=P[1]-P[0] if len(P)>1 else 10;win=TL['big'][-1];sc=[0,0]
     slot(.3,P[0]+2.6,f'{a} against {b}, {len(rd)} rounds.{" It is about which one more people look up on Wikipedia." if "WIKIPEDIA" in T["sub"] else ""} Open with this true surprise: {HK}. Say both names, it is a fight. Do not say who wins.',f'{a} or {b}? {up(HK)}.')
