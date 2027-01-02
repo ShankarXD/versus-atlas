@@ -129,6 +129,8 @@ def save(msg):
         if subprocess.run(['git','push','-q']).returncode==0: return
         subprocess.run(['git','pull','-q','--rebase'])
     raise SystemExit('could not save state; stopping so nothing is posted twice')
+class Hold(Exception):
+    """nothing goes out now: no film has 90 points, or no judge had time"""
 def make(day,slot,live=False,name=None):
     import topics as T
     P=json.load(open('plan.json'))
@@ -137,24 +139,48 @@ def make(day,slot,live=False,name=None):
     sp=P['days'][(day-1)%len(P['days'])][slot-1];nm=state.get('swap',{}).get(f'{day}-{slot}')
     nm=name or nm
     if nm: sp=next((x for d in [*P['days'],P['reserve']] for x in d if x['_']==nm),sp)
+    import orders;born=time.time();again=name and not live;test='--dry' in sys.argv;B=state.setdefault('judge',{});go=0;t=None
     cand=[sp];pathlib.Path('out').mkdir(exist_ok=True)
     while True:
         sp=cand.pop()
         try:
-            t=T.topic(sp)
-            if not name:
+            new=not go
+            if new: t=T.topic(sp)
+            if new and not name:
                 try:
                     import learn
                     if (n:=learn.tomorrow(sys.modules[__name__],P,day,slot) if live else slot not in learn.FOOT and learn.short(P['days'][day][slot-1])): t['next']=n
                 except Exception as e: print('no word about tomorrow:',repr(e)[:80])
+            if new and not again and not test and sp['_'] in B: go=B[sp['_']]['tries'];orders.rework(t,B[sp['_']],go)   # sent back in an earlier run
             json.dump(t,open('out/reel.json','w'),ensure_ascii=False);subprocess.run(['node','render.mjs','reel'],check=True,timeout=3600)
             d=float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0','out/reel.mp4'],capture_output=True,text=True).stdout)
             q=json.loads(subprocess.run(['ffprobe','-v','error','-select_streams','v','-show_entries','stream=width,height,avg_frame_rate','-of','json','out/reel.mp4'],capture_output=True,text=True).stdout)['streams'][0];a,b=map(int,q['avg_frame_rate'].split('/'));print('film',q['width'],'x',q['height'],round(a/b,2),'fps',round(d,1),'s',round(os.path.getsize('out/reel.mp4')/1e6),'MB',flush=True)
             if (q['width'],q['height'])!=(1080,1920) or abs(a/b-60)>.5: raise RuntimeError(f'wrong format {q}')
             if not (19.5<=d<=29.5 if t.get('short') else 29.5<=d<=40.5) or os.path.getsize('out/reel.mp4')<2e6: raise RuntimeError(f'bad video {d}s')
-            return sp,t,'out/reel.mp4',200
+            if again: return sp,t,'out/reel.mp4',200   # a film that is out already
+            try: import learn;proof=learn.PROOF
+            except Exception: proof=''
+            v=orders.judged(t,sp,'out/reel.mp4',proof) if os.environ.get('GEMINI_API_KEY') else None
+            if not v: raise Hold('the judge had no time')
+            if v['passed']: B.pop(sp['_'],None);t['score']=v['score'];return sp,t,'out/reel.mp4',200
+            go+=1
+            if test:
+                if go>1: return sp,t,'out/reel.mp4',200
+                print('a test: made again once');t['caption']=t.pop('caption0',t['caption']);orders.rework(t,v,go);cand.append(sp);continue
+            B[sp['_']]=dict(tries=go,score=v['score'],commands=v['commands'],new=v['new'],leaves_at=v['leaves_at']);[B.pop(x) for x in list(B)[:-80]];save(f"{sp['_']}: judge {v['score']}, "+('made again' if go<orders.TRIES else 'let go for now'))
+            if go<orders.TRIES:
+                if time.time()-born>95*60: raise Hold('no film reached 90 in this run, the next one goes on')
+                t['caption']=t.pop('caption0',t['caption']);orders.rework(t,v,go);cand.append(sp);continue
+            if not live: raise Hold('three tries under 90')
+            go=0;k=f'{day}-{slot}';L=state.get('lock',[])   # the next best topic takes this place
+            if k in L: L.remove(k)
+            learn.swap(sys.modules[__name__],P,day,slot,datetime.datetime.now(TZ));nm=state.get('swap',{}).get(k);nx=next((x for d in [*P['days'],P['reserve']] for x in d if x['_']==nm),None)
+            if time.time()-born>95*60: raise Hold('no film reached 90 in this run, the next one goes on')
+            if not nx or B.get(nx['_'],{}).get('tries',0)>=orders.TRIES: raise RuntimeError('three tries under 90')
+            cand.append(nx)
+        except Hold: raise
         except Exception as e:
-            print('topic skipped:',sp.get('_'),clean(repr(e))[:300],flush=True)
+            go=0;print('topic skipped:',sp.get('_'),clean(repr(e))[:300],flush=True)
             if state['reserve']>=len(P['reserve']): raise
             done={x.get('topic') for x in state['posted'].values()}
             while P['reserve'][state['reserve']]['_'] in done: state['reserve']+=1
@@ -313,7 +339,9 @@ def post_next(todo=None):
     d,i=todo[0];ig=None
     try: ig=retry(ig_id)
     except Exception as e: print('instagram link not readable, Facebook only:',clean(e),flush=True)
-    sp,t,mp4,th=make(d,i,live);c=t['caption'];rec=dict(topic=sp['_'],made=now.isoformat(timespec='minutes'));err=[]
+    try: sp,t,mp4,th=make(d,i,live)
+    except Hold as e: print('nothing goes out now:',e,flush=True);save(f'Day {d} clip {i}: waiting for a film with 90 points');return False
+    c=t['caption'];rec=dict(topic=sp['_'],judge=t.get('score'),made=now.isoformat(timespec='minutes'));err=[]
     if live: hold(clock(slots(d)[i-1],now))
     rec['at']=datetime.datetime.now(TZ).isoformat(timespec='minutes')
     for name,fn in(('facebook',lambda:facebook(mp4,c)),('instagram',lambda:instagram(mp4,c,ig,th) if ig else None)):

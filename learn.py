@@ -32,7 +32,7 @@ def picks(run,plan,day,slot):
         if len(q)<slot or places(plan,d)[slot-1]!=kind: continue
         k=f'{d}-{slot}';x=by.get(W.get(k) or q[slot-1]['_'])
         if d>day and k in lock: continue   # already promised to the viewers for another day
-        if not x or x['_'] in done or x['_'] in [y['_'] for _,y in o]: continue
+        if not x or x['_'] in done or run.state.get('judge',{}).get(x['_'],{}).get('tries',0)>=3 or x['_'] in [y['_'] for _,y in o]: continue
         if x['k']=='tp':   # the weekly look-ups go in their order
             tp+=1
             if tp>1: continue
