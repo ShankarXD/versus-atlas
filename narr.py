@@ -83,8 +83,17 @@ else:
     else:
         sh=T.get('short');r1,p3,p2,g1,p1,fin=[M.get(k,d) for k,d in(('r1',56),('p3',60),('p2',69),('g1',78),('p1',82),('fin',91))]
         slot(.3,8.5,ctx+f' Open with this true surprise: {HK}. Then the topic in a few words. Do not say who wins.',f'{up(HK)}. {up(title)} {sub}.')
-        o=[x for x in N[3:7]];slot(11 if sh else 13,r1-1 if sh else 25,f'the chart is moving{yrs}. Outside the top three: {", ".join(f"{n} {v}" for n,v in zip(N[3:7],V[3:7]))}. Say one surprising true thing about who misses the top three.' ,f'And look, {o[0] if o else N[-1]} does not even make the top three.')
-        if not sh: slot(27,40,(f'at the start {lead} was the number one. Answer what was open, then open the next question: does {lead} stay on top? Do not say it.' if lead else f'the smallest of this top ten is {N[-1]} with {V[-1]}. React to it, then ask who you would put on top. Do not say it.'),(f'{lead} starts on top. But does it stay there?' if lead else f'{N[-1]}, last of the ten, {V[-1]}. So who is on top?'));slot(42,r1-1,'tension before the podium: the top three are about to lock in. Do not name them.','Keep your eyes on the top. It is about to lock in.')
+        qa=[] if sh else M.get('qa') or []
+        if qa:
+            for k,(q0,a0) in enumerate(qa):
+                z=(qa[k+1][0] if k+1<len(qa) else r1-3)-.2
+                if k==0: qt,at_,af,bf=('who just misses the top three?',f'the answer: number four is {N[3]} with {V[3]}. So {N[3]} misses the top three. React, surprised.','Who just misses the top three?',f'{N[3]}! {V[3]}, only number four.')
+                elif k==1: qt,at_,af,bf=(f'and who is only number {len(N)}?',f'the answer: number {len(N)} is {N[-1]} with {V[-1]}. React to it.',f'And who is only number {len(N)}?',f'{N[-1]}. {V[-1]}.')
+                else: qt,at_,af,bf=(f'how far is it from number {len(N)} up to number one?',f'the answer: number one is {M["ratio"]:g} times as big as number {len(N)}. Do not say who is number one. Then ask who it is.',f'So how far is it up to number one?',f'{M["ratio"]:g} times as big! So who is it?')
+                slot(q0+.15,a0-.2,f'only ask this, as a tease: {qt}',af);slot(a0+.2,z,at_,bf)
+        else:
+            o=[x for x in N[3:7]];slot(11 if sh else 13,r1-1 if sh else 25,f'the chart is moving{yrs}. Outside the top three: {", ".join(f"{n} {v}" for n,v in zip(N[3:7],V[3:7]))}. Say one surprising true thing about who misses the top three.' ,f'And look, {o[0] if o else N[-1]} does not even make the top three.')
+            if not sh: slot(27,40,(f'at the start {lead} was the number one. Answer what was open, then open the next question: does {lead} stay on top? Do not say it.' if lead else f'the smallest of this top ten is {N[-1]} with {V[-1]}. React to it, then ask who you would put on top. Do not say it.'),(f'{lead} starts on top. But does it stay there?' if lead else f'{N[-1]}, last of the ten, {V[-1]}. So who is on top?'));slot(42,r1-1,'tension before the podium: the top three are about to lock in. Do not name them.','Keep your eyes on the top. It is about to lock in.')
         slot(p3,p2-.2,f'third place: {N[2]} with {V[2]}.',f'Third place, {N[2]}. {V[2]}.')
         slot(p2,g1-.2,f'second place: {N[1]} with {V[1]}.',f'Second, {N[1]}, with {V[1]}.')
         slot(g1+.3,fin-.5,f'number one: {N[0]} with {V[0]}. {fx[0]}. Build up for a second, then the name.',f'And number one... {N[0]}! {V[0]}.')

@@ -7,7 +7,11 @@ const rankAt=q=>{const a=it.map((d,i)=>[val(d,q),i]).sort((p,q)=>q[0]-p[0]||p[1]
 const smoothRank=bt=>{const r=it.map(()=>0),K=14;for(let k=0;k<K;k++)rankAt(yi(Math.max(R0,bt-k*.045))).forEach((v,i)=>r[i]+=v/K);return r};
 const st=NY>0&&topic.times?0:.06,passes=[];let pr=rankAt(st*NY),lead=null;for(let f=R0+.6;f<R1;f+=.05){const r=rankAt(yi(f));r.forEach((v,i)=>{if(v<pr[i]&&v<9&&passes.at(-1)!==+f.toFixed(1))passes.push(+f.toFixed(1));if(v==0&&pr[i]>0&&f>R0+3)lead=[f,it[i]]});pr=r}
 const order=rankAt(NY),win=[2,1,0].map(k=>it[order.indexOf(k)]),REST=[3,4,5,6,7,8,9].map(k=>it[order.indexOf(k)]).filter(Boolean);
-window.TL={bpm:BPM,passes:passes.filter((p,i)=>!i||p-passes[i-1]>.4),hits:[A3,A2],big:[...(lead?[lead[0]]:[]),A1],rolls:[[R1-(Q?2:4),R1],[G1,A1]],m:{r1:R1,p3:A3,p2:A2,g1:G1,p1:A1,fin:FIN},end:END,frames:Math.round(END*B*FPS),seed:topic.seed};
+// questions that open and are answered while the chart runs: [from, question, second line] and the answer [from, who, big line]
+const FL=[...Array(N).keys()].map(k=>it[order.indexOf(k)]),LAST=FL.at(-1),RA=LAST.v[NY]>0?FL[0].v[NY]/LAST.v[NY]:0,QA=Q||N<6?[]:[
+ {q:10,a:17,t:['WHO JUST MISSES','THE TOP 3?'],d:FL[3],b:'ONLY #4'},{q:24,a:31,t:['AND WHO IS',`ONLY #${N}?`],d:LAST,b:'#'+N},
+ ...(RA>=1.5?[{q:38,a:45,t:['HOW FAR IS IT',`FROM #${N} TO #1?`],b:(RA>=3?Math.round(RA):RA.toFixed(1))+' TIMES',s:`#1 IS ${RA>=3?Math.round(RA):RA.toFixed(1)}X AS BIG AS #${N}`}]:[])],QL=2.2,AL=3.2;
+window.TL={bpm:BPM,fx:QA.flatMap(c=>[[c.q,'whoosh'],[c.a,'slam'],[c.a+.3,'twinkle']]),passes:passes.filter((p,i)=>!i||p-passes[i-1]>.4),hits:[A3,A2],big:[...(lead?[lead[0]]:[]),A1],rolls:[[R1-(Q?2:4),R1],[G1,A1]],m:{qa:QA.map(c=>[c.q,c.a]),ratio:RA>=3?Math.round(RA):+RA.toFixed(1),r1:R1,p3:A3,p2:A2,g1:G1,p1:A1,fin:FIN},end:END,frames:Math.round(END*B*FPS),seed:topic.seed};
 const wl=await world(it),globe=wl.g,conf=confetti();for(const d of it)d.ft=await avatar(d);
 const race=new T.Group();S.add(race);const plateG=new T.PlaneGeometry(1.2,.9);
 const X0=-5,L=8.55,GAP=Math.min(1.3,11.2/N),rowY=r=>5.0-r*GAP,CB=-3.7;
@@ -58,5 +62,14 @@ window.draw=f=>{const t=f/FPS,bt=t/B,q=yi(bt),Fz=yf(bt);uT.value=t;const isPod=b
  // closer views: the chart is never the same picture for long
  if(!isPod&&bt>R0+2){const V={race:[[1],[1.2,450,1160]],columns:[[1],[1.47,367,1013],[1],[1.47,713,1013]],pie:[[1],[1.1,540,1047]],bubbles:[[1],[1.2,540,1160]]}[ST]||[[1]];const k=Math.floor((bt-R0-2)/4.8),[z,X,Y]=V[(k+1)%V.length],l=(bt-R0-2)%4.8;punch(z,X??540,Y??960)}
  else if(isPod)PL.forEach(([a,z],k)=>{const l=bt-a-(z-a)*.55;if(l>=0&&bt<z)punch(1.3+.012*l,540,1240)});
+  // the questions and answers are pictures of their own
+ for(const c of QA){const isA=bt>=c.a&&bt<c.a+AL,isQ=bt>=c.q&&bt<c.q+QL;if(!isA&&!isQ)continue;const e=bt-(isA?c.a:c.q),z=back(cl(e/.5))*(1+.02*e),sk=e<.5?(1-e/.5)*18:0;x.save();x.globalAlpha=1;x.drawImage(bgc,0,0);x.translate(540,900);x.rotate(t*.35);x.fillStyle=isA&&c.d?c.d.c:ACC;x.globalAlpha=isA?.34:.16;for(let j=0;j<14;j++){x.beginPath();x.moveTo(0,0);x.arc(0,0,1700,j*Math.PI/7,j*Math.PI/7+.2);x.fill()}x.restore();
+  x.save();x.globalAlpha=1;x.translate(540+Math.sin(t*140)*sk,960+Math.cos(t*121)*sk);x.scale(z,z);x.translate(-540,-960);
+  if(isQ){text('?',540,1330,900,'rgba(255,255,255,.13)',{st:0});text(c.t[0],540,850,170,'#fff',{max:960});text(c.t[1],540,1060,210,ACC,{max:960})}
+  else if(c.d){x.fillStyle='#fff';x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=40;x.shadowOffsetY=18;x.fillRect(208,538,664,504);x.shadowColor='transparent';x.drawImage(c.d.ft.image,220,550,640,480);text(c.b,540,450,190,ACC,{max:940});text(c.d.n,540,1230,180,'#fff',{max:960});text(long(c.d.v[NY]),540,1390,110,ACC,{max:940})}
+  else{text(c.b,540,960,300,ACC,{max:980});text(c.s,540,1130,90,'#fff',{max:960})}
+  x.restore();flash(e,isA)}
+ // the last list comes closer
+ if(isPod&&REST.length>=4&&bt>FIN+4&&bt<END)punch(1.1,540,480);
  mark();return done()};
 window.ready=1;
