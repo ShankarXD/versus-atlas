@@ -4,7 +4,7 @@ const Q=topic.rows,N=Q.length,sd=topic.seed,INK='#15131a',PAPER='#fbf5e6';
 const PAL=[['#0b5cff','#062a86','#ffe14a'],['#e8213b','#7a0a24','#ffe14a'],['#00935a','#04482f','#ffe14a'],['#7a2cf0','#35107a','#9dff6e'],['#ff6a00','#8a2c00','#fff27a'],['#d6007c','#6a0440','#8fe3ff']][topic.theme%6],FOIL=[['#dfe5ec','#9aa6b5','#f7fafc'],['#f3d27a','#b98a2a','#fff3c4'],['#c3d0ff','#7a8bd0','#eef2ff']][sd%3];
 let s0=(sd*48271+11)>>>0;const R=()=>{s0=(s0*1664525+1013904223)>>>0;return s0/2**32};R();
 // ---------- times in seconds: question, countdown, scratch, answer
-const T0=2.3,words=s=>s.split(/[\s-]+/).length,ASKT=1.35,SCR=.5,ST=[],RV=[];let c0=T0;Q.forEach((r,i)=>{ST.push(c0);const wait=ASKT+(i==N-1?.75:0);RV.push(c0+wait);c0+=wait+SCR+1.02+Math.max(0,words(r.a)-2)*.3});
+const T0=2.3,words=s=>s.split(/[\s-]+/).length,ASKT=2.1,SCR=.5,ST=[],RV=[];let c0=T0;Q.forEach((r,i)=>{ST.push(c0);const wait=ASKT+(i==N-1?.75:0);RV.push(c0+wait);c0+=wait+SCR+1.9+Math.max(0,words(r.a)-2)*.3});
 const FIN=c0+.15,END=Math.max(29.8,FIN+4.6),b=s=>s/B;
 window.TL={bpm:BPM,passes:ST.map(b),hits:[],big:[b(RV[N-1]+SCR)],rolls:[[b(RV[N-1]-1.5),b(RV[N-1]+SCR)]],m:{st:ST.map(b),rv:RV.map(s=>b(s+SCR*.75)),fin:b(FIN)},end:b(END),frames:Math.round(END*FPS),seed:sd,fx:[...RV.flatMap(s=>[[b(s-.8),'tick'],[b(s-.4),'tick'],[b(s),'scratch'],[b(s+SCR),'twinkle']]),[b(.05),'whoosh']]};
 const IM=await Promise.all(Q.map(async r=>({l:r.cc?await flag(r.cc):await emoji(r.em),f:r.acc?await flag(r.acc):null,e:r.aem?await emoji(r.aem):null}))),COIN=await emoji('1fa99'),TOP=await emoji(topic.emoji);

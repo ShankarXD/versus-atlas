@@ -1,6 +1,6 @@
 // 1v1 battle: rounds stack up, score climbs, winner takes the crown
 import {T,RoundedBoxGeometry,W,H,FPS,topic,BPM,B,x,R,cl,ss,eo,mix,back,ACC,DK,cv,tex,bgc,G,S,C,std,avatar,emoji,long,text,pop,plate,badge,mark,pj,flash,uT,banner,confetti,CTA,done} from './lib.js';
-const rd=topic.rounds,N=rd.length,LEN=topic.short?6.5:Math.floor(60/N*2)/2,R0=4,RE=R0+N*LEN,WIN=RE+2,FIN=WIN+9,END=FIN+5,HIT=LEN*.55;
+const rd=topic.rounds,N=rd.length,LEN=topic.short?6.5:Math.floor(78/N*2)/2,R0=4,RE=R0+N*LEN,WIN=RE+2,FIN=WIN+9,END=FIN+5,HIT=LEN*.55;
 const CP=[['#ff3b4e','#2f7bff'],['#ff8a1f','#7a4dff'],['#16b364','#e0317f'],['#f0b400','#0a8fd0'],['#e2452b','#0fa58f']][topic.seed%5],P=topic.vs;P.forEach((p,i)=>p.c=CP[i]);
 const wn=rd.map(r=>Math.abs(r.a-r.b)<1e-9?-1:r.a>r.b?0:1),sc=[0,1].map(i=>wn.filter(w=>w==i).length),W1=sc[0]==sc[1]?-1:sc[0]>sc[1]?0:1;
 window.TL={bpm:BPM,passes:rd.map((_,i)=>R0+i*LEN),hits:rd.map((_,i)=>R0+i*LEN+HIT),big:[2,WIN],rolls:[[RE-2,WIN]],m:{fin:FIN,win:WIN},end:END,frames:Math.round(END*B*FPS),seed:topic.seed};

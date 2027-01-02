@@ -3,7 +3,7 @@ import {geoEquirectangular,geoPath,geoCentroid} from 'd3-geo';import {feature} f
 export {T,RoundedBoxGeometry};
 export const W=1080,H=1920,FPS=60,J=async u=>(await fetch(u)).json();
 export const topic=await J('out/'+new URLSearchParams(location.search).get('t')+'.json');
-export const BPM=[122,128,134,138][topic.seed%4],B=60/BPM;
+export const BPM=(['goat','pens'].includes(topic.template)?[98,100,102,104]:topic.quick?[122,126,130,128]:[108,112,116,118])[topic.seed%4],B=60/BPM;
 export const o=document.getElementById('o'),x=o.getContext('2d');
 await Promise.all([document.fonts.load('100px Anton'),document.fonts.load('700 50px Barlow'),document.fonts.load('700 50px Barlow','ąğőșžćÉÍ'),document.fonts.load('100px Anton','ąğőșžćÉÍ')]);
 let _s=(topic.seed*7919+13)>>>0;export const R=()=>{_s=(_s*1664525+1013904223)>>>0;return _s/2**32};R();R();

@@ -1,7 +1,7 @@
 // ranking reels: race | columns | bubbles | pie, all ending on the same 3-2-1 podium
 import {T,RoundedBoxGeometry,W,H,FPS,topic,BPM,B,x,R,cl,ss,eo,mix,back,ACC,DK,cv,tex,bgc,G,S,C,std,avatar,long,tick,text,pop,plate,badge,header,mark,pj,flash,uT,banner,world,confetti,CTA,done} from './lib.js';
 const it=topic.items,N=Math.min(10,it.length),NY=it[0].v.length-1,ST=topic.template;
-const Q=topic.short,R0=Q?3:4,R1=Q?21:40,RE=R1-2.2,[A3,A2,G1,A1]=Q?[23.5,29,34.5,37]:[44,52,60,64],FIN=Q?44:72,END=Q?51:80,PL=[[A3,A2],[A2,G1],[A1,FIN]];
+const Q=topic.short,R0=Q?3:4,R1=Q?21:56,RE=R1-2.2,[A3,A2,G1,A1]=Q?[23.5,29,34.5,37]:[60,69,78,82],FIN=Q?44:91,END=Q?51:100,PL=[[A3,A2],[A2,G1],[A1,FIN]];
 const yf=bt=>1-(1-cl((bt-R0)/(RE-R0)))**1.5,yi=bt=>yf(bt)*NY,val=(d,q)=>{const i=Math.min(NY-1,Math.floor(q));return mix(d.v[i],d.v[i+1],q-i)};
 const rankAt=q=>{const a=it.map((d,i)=>[val(d,q),i]).sort((p,q)=>q[0]-p[0]||p[1]-q[1]),r=[];a.forEach((e,k)=>r[e[1]]=k);return r};
 const smoothRank=bt=>{const r=it.map(()=>0),K=14;for(let k=0;k<K;k++)rankAt(yi(Math.max(R0,bt-k*.045))).forEach((v,i)=>r[i]+=v/K);return r};

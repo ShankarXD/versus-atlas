@@ -17,9 +17,7 @@ def rework(t,v,n,log=print):
     F=truth(t);w=winner(t);old=t.get('hookline') or ' '.join(t.get('hook') or []);two=isinstance(t.get('hook'),list) and len(t['hook'])==2 and t['template']!='towers'
     t['orders']=v['commands'];t['seed']=t['seed']+n*101;slow=re.search(r'fast|pace|pacing|shorten|slow|length|tighten|cut ',' '.join(v['commands']),re.I)
     if slow and not t.get('short') and not t.get('cap') and t['template'] in('versus','columns','pie','race','bubbles'):
-        t['short']=True
-        while 'rounds' in t and len(t['rounds'])>5: t['rounds'].pop(1)
-        log('  now the short version')
+        t['quick']=True;log('  now with the quicker beat')
     p=f"""An animated comparison video was sent back by the judge: {v['score']} of 100, it needs 90. Strangers leave: {v.get('leaves_at','')}
 His commands: {' | '.join(v['commands'])}
 Everything in it, and all of it is true: {F}
@@ -39,7 +37,7 @@ def judged(t,sp,mp4,proof=''):
     """-> verdict, or None when no judge had time. The caption gets the words people search for"""
     try: L=' '.join(x['t'] for x in json.load(open('out/reel.say.json')))
     except Exception: L=''
-    c=t['caption'];m=dict(page='Versus Atlas',niche='animated comparisons: countries, money, animals, football legends, guess the answer',title=c['title'],caption=c['text'],tags=c['tags'],script=L or truth(t)[:600],min=18,max=42,proof=proof)
+    c=t['caption'];m=dict(page='Versus Atlas',niche='animated comparisons: countries, money, animals, football legends, guess the answer',title=c['title'],caption=c['text'],tags=c['tags'],script=L or truth(t)[:600],min=42,max=62,proof=proof)
     try: v,k=jury.one(mp4,m,'out/reel.jpg' if os.path.exists('out/reel.jpg') else None)
     except jury.NoVerdict as e: print('no verdict, nothing goes out without one:',e,flush=True);return None
     print(jury.show(v),flush=True)

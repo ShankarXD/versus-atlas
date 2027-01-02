@@ -157,7 +157,7 @@ def make(day,slot,live=False,name=None):
             d=float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0','out/reel.mp4'],capture_output=True,text=True).stdout)
             q=json.loads(subprocess.run(['ffprobe','-v','error','-select_streams','v','-show_entries','stream=width,height,avg_frame_rate','-of','json','out/reel.mp4'],capture_output=True,text=True).stdout)['streams'][0];a,b=map(int,q['avg_frame_rate'].split('/'));print('film',q['width'],'x',q['height'],round(a/b,2),'fps',round(d,1),'s',round(os.path.getsize('out/reel.mp4')/1e6),'MB',flush=True)
             if (q['width'],q['height'])!=(1080,1920) or abs(a/b-60)>.5: raise RuntimeError(f'wrong format {q}')
-            if not (19.5<=d<=29.5 if t.get('short') else 29.5<=d<=40.5) or os.path.getsize('out/reel.mp4')<2e6: raise RuntimeError(f'bad video {d}s')
+            if not (19.5<=d<=29.5 if t.get('short') else 38<=d<=63) or os.path.getsize('out/reel.mp4')<2e6: raise RuntimeError(f'bad video {d}s')
             if again: return sp,t,'out/reel.mp4',200   # a film that is out already
             try: import learn;proof=learn.PROOF
             except Exception: proof=''

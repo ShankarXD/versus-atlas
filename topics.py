@@ -603,7 +603,7 @@ def topic(sp):
     if not t: raise ValueError('not enough live data')
     if t.get('cap'): t.update(hookline='',hooksay=' '.join(t['hook']),credits=[],short=False,template=sp['t'],theme=sp['th'],seed=sp['s'],caption=t['cap']);return t
     if 'vs' in t:
-        if sp.get('sh') and len(t['rounds'])>5: # short reel: five rounds, the closest-looking duplicate goes
+        if 0 and len(t['rounds'])>5: # short reel: five rounds, the closest-looking duplicate goes
             i=next((i for i,x in enumerate(t['rounds']) if x['t'] in('NET WORTH A YEAR AGO','VIEWS IN 12 MONTHS','CLEAN SHEETS','BABY WEIGHT')),len(t['rounds'])-1);t['rounds'].pop(i)
         t['rounds']=order(t['rounds'])
     for x in t.get('vs') or t['items']: # free photos of places, food and planets are kept beside the reel while it is drawn
@@ -614,7 +614,7 @@ def topic(sp):
                 x['ph']=p
             except Exception as e: x.pop('ph');x.pop('by',None);print('no photo',x['n'],repr(e)[:80])
     t['credits']=sorted({f"{x['by']} ({x['lic']})" for x in t.get('vs') or t['items'][:10] if x.get('ph') and x['lic'].startswith('CC BY')})
-    t['hookline'],t['hooksay']=hook(t,sp);t['short']=bool(sp.get('sh')) and sp['t']!='towers'
+    t['hookline'],t['hooksay']=hook(t,sp);t['short']=False   # every film is 40 to 60 seconds since 2 January 2027
     t.update(template=sp['t'],theme=sp['th'],seed=sp['s'],caption=words(t,sp));return t
 if __name__=='__main__':
     if sys.argv[1]=='plan': json.dump(plan(),open('plan.json','w'),separators=(',',':'),ensure_ascii=False);p=json.load(open('plan.json'));print(len(p['days']),sum(map(len,p['days'])),len({x['_'] for d in p['days'] for x in d}),'reserve',len(p['reserve']))

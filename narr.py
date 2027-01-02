@@ -2,7 +2,7 @@
 python3 narr.py <id>   needs out/<id>.json, out/<id>.tl.json, out/<id>.wav"""
 import json,os,random,re,subprocess,sys,urllib.request
 import numpy as np,soundfile as sf
-import speech,numcheck
+import speech,numcheck,jury
 ID=sys.argv[1];T=json.load(open(f'out/{ID}.json'));TL=json.load(open(f'out/{ID}.tl.json'));B=60/TL['bpm'];END=TL['end']*B;R=random.Random(T['seed']);K=T['template'];SR=44100
 UN={'MT':'million tonnes','KG':'kilos','TWH':'terawatt hours','GWH':'gigawatt hours','KM':'kilometres','KM/H':'kilometres an hour','G':'grams','T':'tonnes','M':'metres','CM':'centimetres','SQ KM':'square kilometres','KM²':'square kilometres','%':'percent','YRS':'years'}
 up=lambda s:s[:1].upper()+s[1:]
@@ -67,7 +67,7 @@ elif K=='versus':
     slot(win+9.3,TL['end']-.6,'ask one short question that makes people comment, about this exact result','Did you see that coming?')
 else:
     it=sorted(T['items'],key=lambda d:-d['v'][-1])[:10];N=[name(d['n']) for d in it];V=[F(d['v'][-1],T['fmt']) for d in it];fx=[' / '.join(low(z) for z in q) for q in T['facts']];yrs=(lambda d:f" from {T['times'][0]//d} to {T['times'][-1]//d}")(12 if T.get('months') else 1) if T.get('times') else ''
-    lead=sorted(T['items'],key=lambda d:-d['v'][0])[0]['n'] if T.get('times') else None
+    lead=name(sorted(T['items'],key=lambda d:-d['v'][0])[0]['n']) if T.get('times') else None
     ctx=f"{title} {sub}{yrs}."
     if K=='towers':
         P=TL['passes'];big=TL['big'];n=len(P);A=sorted(T['items'],key=lambda d:d['v'][-1])[-n:];nm=lambda i:name(A[i]['n']);va=lambda i:F(A[i]['v'][-1],T['fmt'])
@@ -78,10 +78,10 @@ else:
         slot(P[n-1]+2.2,TL['end']-10.5,f'number one: {nm(n-1)} with {va(n-1)}. {fx[0]}. The big reveal: hold the name back for a moment.',f'And number one... {nm(n-1)}! {va(n-1)}.')
         slot(TL['end']-9.6,TL['end']-1,'ask one short question that makes people comment, about this exact result','Would you have guessed that?')
     else:
-        sh=T.get('short');r1,p3,p2,g1,p1,fin=[M.get(k,d) for k,d in(('r1',40),('p3',44),('p2',52),('g1',60),('p1',64),('fin',72))]
+        sh=T.get('short');r1,p3,p2,g1,p1,fin=[M.get(k,d) for k,d in(('r1',56),('p3',60),('p2',69),('g1',78),('p1',82),('fin',91))]
         slot(.3,8.5,ctx+f' Open with this true surprise: {HK}. Then the topic in a few words. Do not say who wins.',f'{up(HK)}. {up(title)} {sub}.')
-        o=[x for x in N[3:7]];slot(11 if sh else 13,r1-1 if sh else 24,f'the chart is moving{yrs}. Outside the top three: {", ".join(f"{n} {v}" for n,v in zip(N[3:7],V[3:7]))}. Say one surprising true thing about who misses the top three.' ,f'And look, {o[0] if o else N[-1]} does not even make the top three.')
-        if not sh: slot(28,39,'tension before the podium: the top three are about to lock in. Do not name them.','Keep your eyes on the top. It is about to lock in.')
+        o=[x for x in N[3:7]];slot(11 if sh else 13,r1-1 if sh else 25,f'the chart is moving{yrs}. Outside the top three: {", ".join(f"{n} {v}" for n,v in zip(N[3:7],V[3:7]))}. Say one surprising true thing about who misses the top three.' ,f'And look, {o[0] if o else N[-1]} does not even make the top three.')
+        if not sh: slot(27,40,(f'at the start {lead} was the number one. Answer what was open, then open the next question: does {lead} stay on top? Do not say it.' if lead else f'the smallest of this top ten is {N[-1]} with {V[-1]}. React to it, then ask who you would put on top. Do not say it.'),(f'{lead} starts on top. But does it stay there?' if lead else f'{N[-1]}, last of the ten, {V[-1]}. So who is on top?'));slot(42,r1-1,'tension before the podium: the top three are about to lock in. Do not name them.','Keep your eyes on the top. It is about to lock in.')
         slot(p3,p2-.2,f'third place: {N[2]} with {V[2]}.',f'Third place, {N[2]}. {V[2]}.')
         slot(p2,g1-.2,f'second place: {N[1]} with {V[1]}.',f'Second, {N[1]}, with {V[1]}.')
         slot(g1+.3,fin-.5,f'number one: {N[0]} with {V[0]}. {fx[0]}. Build up for a second, then the name.',f'And number one... {N[0]}! {V[0]}.')
@@ -98,7 +98,7 @@ def script():
 
 """+(f'''
 This film was sent back by a strict judge. Do what his commands ask as far as words can: {' | '.join(T['orders'])}. Every line shorter, sharper and more surprising than usual, each one making people wait for the next.
-''' if T.get('orders') else '')+f"""Write one line for each moment. Never go over the word limit.
+''' if T.get('orders') else '')+f"""{jury.CHAIN}\nHere the lines are the chain: each one answers what the line before left open and ends on the next thing one has to know. Use only the facts given for that moment; if nothing may be told yet, ask.\nWrite one line for each moment. Never go over the word limit.
 """+'\n'.join(f"{i+1}. (at most {s['max']} words) {s['facts']}" for i,s in enumerate(S))+'\n\nAnswer only with JSON: {"lines": ["...", ...]} with exactly '+str(len(S))+' lines. Plain words only: no emojis, no hashtags, no stage directions.'
     try: ms=[m['name'] for m in json.load(urllib.request.urlopen(urllib.request.Request(speech.G+'/models?pageSize=300',headers={'x-goog-api-key':speech.KEY}),timeout=60))['models']]
     except Exception as e: print('no model list',repr(e)[:80]);return None
