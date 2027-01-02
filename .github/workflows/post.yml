@@ -22,7 +22,7 @@ concurrency: {group: "post${{ inputs.dry && '-test' || '' }}", cancel-in-progres
 jobs:
   post:
     runs-on: ubuntu-latest
-    timeout-minutes: 170
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
         with: {ref: "${{ inputs.dry && github.ref || 'main' }}"}  # a queued run must see what earlier runs posted

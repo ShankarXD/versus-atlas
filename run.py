@@ -139,7 +139,8 @@ def make(day,slot,live=False,name=None):
     sp=P['days'][(day-1)%len(P['days'])][slot-1];nm=state.get('swap',{}).get(f'{day}-{slot}')
     nm=name or nm
     if nm: sp=next((x for d in [*P['days'],P['reserve']] for x in d if x['_']==nm),sp)
-    import orders;born=time.time();again=name and not live;test='--dry' in sys.argv;B=state.setdefault('judge',{});go=0;t=None
+    import orders;born=time.time();again=name and not live;test='--dry' in sys.argv;B=state.setdefault('judge',{});go=0;t=None;best=None
+    when=clock(slots(day)[slot-1]) if live else None
     cand=[sp];pathlib.Path('out').mkdir(exist_ok=True)
     while True:
         sp=cand.pop()
@@ -162,6 +163,12 @@ def make(day,slot,live=False,name=None):
             except Exception: proof=''
             v=orders.judged(t,sp,'out/reel.mp4',proof) if os.environ.get('GEMINI_API_KEY') else None
             if not v: raise Hold('the judge had no time')
+            import jury,copy,shutil
+            if not test and v['score']>=80 and not v.get('broken') and (not best or v['score']>best[0]):   # the best so far is kept beside, its place today may not stay empty
+                best=(v['score'],sp,copy.deepcopy(t));shutil.copy('out/reel.mp4','out/best.mp4');best+=(os.path.exists('out/reel.jpg') and shutil.copy('out/reel.jpg','out/best.jpg'),)
+            left=(when-datetime.datetime.now(TZ)).total_seconds()/60 if when else 999
+            if best and not v['passed'] and (best[0]>=jury.need(when) or left<12):
+                print(f'its time has come: the best there is goes out with {best[0]}',flush=True);shutil.copy('out/best.mp4','out/reel.mp4');best[3] and shutil.copy('out/best.jpg','out/reel.jpg');best[2]['score']=best[0];B.pop(best[1]['_'],None);return best[1],best[2],'out/reel.mp4',200
             if v['passed']: B.pop(sp['_'],None);t['score']=v['score'];return sp,t,'out/reel.mp4',200
             go+=1
             if test:
@@ -169,13 +176,13 @@ def make(day,slot,live=False,name=None):
                 print('a test: made again once');t['caption']=t.pop('caption0',t['caption']);orders.rework(t,v,go);cand.append(sp);continue
             B[sp['_']]=dict(tries=go,score=v['score'],commands=v['commands'],new=v['new'],leaves_at=v['leaves_at']);[B.pop(x) for x in list(B)[:-80]];save(f"{sp['_']}: judge {v['score']}, "+('made again' if go<orders.TRIES else 'let go for now'))
             if go<orders.TRIES:
-                if time.time()-born>95*60: raise Hold('no film reached 90 in this run, the next one goes on')
+                if time.time()-born>125*60: raise Hold('no film reached 90 in this run, the next one goes on')
                 t['caption']=t.pop('caption0',t['caption']);orders.rework(t,v,go);cand.append(sp);continue
             if not live: raise Hold('three tries under 90')
             go=0;k=f'{day}-{slot}';L=state.get('lock',[])   # the next best topic takes this place
             if k in L: L.remove(k)
             learn.swap(sys.modules[__name__],P,day,slot,datetime.datetime.now(TZ));nm=state.get('swap',{}).get(k);nx=next((x for d in [*P['days'],P['reserve']] for x in d if x['_']==nm),None)
-            if time.time()-born>95*60: raise Hold('no film reached 90 in this run, the next one goes on')
+            if time.time()-born>125*60: raise Hold('no film reached 90 in this run, the next one goes on')
             if not nx or B.get(nx['_'],{}).get('tries',0)>=orders.TRIES: raise RuntimeError('three tries under 90')
             cand.append(nx)
         except Hold: raise
