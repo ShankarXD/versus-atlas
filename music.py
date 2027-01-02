@@ -13,7 +13,7 @@ def real():
     if not kit.ready(): return False
     try: K=json.load(open(sys.argv[1].replace('.tl.json','.json'))).get('template','')
     except Exception: K=''
-    G=dict(quiz=['fun'],goat=['stad','phonk'],pens=['stad']).get(K,['duel','duel','phonk'] if sd%3 else ['phonk','stad']);dur=n/SR;big=[a*B for a in TL['big']];P=big[-1] if big else dur*.8
+    G=dict(quiz=['duel','phonk'],goat=['stad','phonk'],pens=['stad']).get(K,['duel','duel','phonk'] if sd%3 else ['phonk','stad']);dur=n/SR;big=[a*B for a in TL['big']];P=big[-1] if big else dur*.8
     x,m=kit.bed(G,sd,dur,bpm=TL['bpm'],peak=P,sr=SR,tail=.5)
     if x is None: return False
     x=np.pad(x[:n],((0,n-len(x[:n])),(0,0)));t=np.arange(n)/SR;L=lambda y,w=.05:np.sqrt(max(np.convolve((y**2).mean(1)[::16],np.ones(max(1,int(w*SR/16)))/max(1,int(w*SR/16)),'same').max(),1e-12))
