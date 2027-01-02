@@ -49,11 +49,14 @@ elif K=='quiz':
     T['next']=T.get('next','').replace(' VS ',' AGAINST ');Q=T['rows'];q=M;nm=lambda s:name(s) if not re.search(r'\d',s) else s.lower()
     slot(.2,q['st'][0]-.05,f"say the question of this quiz in your own words as a dare, very short: {T['q']}? Eight of them, and they get harder.",f"{up(T['q'])}? All eight?")
     for i,x in enumerate(Q):
-        end=q['st'][i+1] if i+1<len(Q) else q['fin'];it=nm(x['n']) if x['n']!='?' else ['this one','and this','number three','next','halfway, this one','and now','almost done','last one'][i%8]
+        pre=q.get('pre') or [0]*len(Q);end=q['st'][i+1]-pre[i+1] if i+1<len(Q) else q['fin'];c_='Last one!' if i==len(Q)-1 else 'Speed round!'
+        if pre[i]: S.append(dict(at=round((q['st'][i]-pre[i]+.05)*B,2),room=round((pre[i]-.08)*B,2),facts=f'only say: {c_}',fb=c_))
+        it=nm(x['n']) if x['n']!='?' else ['this one','and this','number three','next','halfway, this one','and now','almost done','last one'][i%8]
         if x['n']=='?': slot(q['st'][i]+.05,q['rv'][i]-.1,'only say: '+it+'?',up(it)+'?')
         else: S.append(dict(at=round((q['st'][i]+.05)*B,2),room=round((q['rv'][i]-q['st'][i]-.15)*B,2),facts=f'the thing is {it}. Only say its name as a question, nothing else.',fb=up(it)+'?',must=it))
         a=nm(x['a']);S.append(dict(at=round(q['rv'][i]*B,2),room=round((end-q['rv'][i]-.05)*B,2),facts=f'the answer for {it}: {a}. Say the answer, and if there is room one or two words of reaction. Never add a fact.',fb=a+'.',must=a))
-    slot(q['fin']+.2,TL['end']-.5,'ask how many of the eight they got, then say what the number means: all eight is genius, six or seven is sharp, three to five is normal, less means watch it again. Last ask which one fooled them'+(f". Then say that tomorrow it is {name(T['next'])}" if T.get('next') else ''),'So, how many did you get? All eight is genius. Less than three? Watch it again. Which one fooled you?'+(f" Tomorrow: {name(T['next']).rstrip('?')}." if T.get('next') else ''))
+    slot(q['fin']+.2,q.get('again',TL['end'])-.1,'ask how many of the eight they got, then say what the number means: all eight is genius, six or seven is sharp, three to five is normal, less means watch it again. Last ask which one fooled them'+(f". Then say that tomorrow it is {name(T['next'])}" if T.get('next') else ''),'So, how many did you get? All eight is genius. Less than three? Watch it again. Which one fooled you?'+(f" Tomorrow: {name(T['next']).rstrip('?')}." if T.get('next') else ''))
+    if q.get('again'): S.append(dict(at=round(q['again']*B+.05,2),room=1.15,facts='only say: One more try?',fb='One more try?'))
 elif K=='versus':
     a,b=[name(x['n']) for x in T['vs']];rd=T['rounds'];P=TL['passes'];L=P[1]-P[0] if len(P)>1 else 10;win=TL['big'][-1];sc=[0,0]
     slot(.3,P[0]+2.6,f'{a} against {b}, {len(rd)} rounds.{" It is about which one more people look up on Wikipedia." if "WIKIPEDIA" in T["sub"] else ""} Open with this true surprise: {HK}. Say both names, it is a fight. Do not say who wins.',f'{a} or {b}? {up(HK)}.')
