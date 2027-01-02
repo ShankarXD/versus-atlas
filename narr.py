@@ -104,10 +104,10 @@ This film was sent back by a strict judge. Do what his commands ask as far as wo
     except Exception as e: print('no model list',repr(e)[:80]);return None
     z=sorted([m for m in ms if re.fullmatch(r'models/gemini-\d+(\.\d+)?-flash(-lite)?',m)],key=lambda m:('lite' in m,-float(re.search(r'gemini-(\d+(?:\.\d+)?)',m)[1])))
     lite=[m for m in z if 'lite' in m];full=[m for m in z if 'lite' not in m];best=None
-    for m in full[:2]+lite[:2]+full[2:3]+lite[2:]:
+    for m in full[:2]+['models/gemma-4-31b-it']*('models/gemma-4-31b-it' in ms)+lite[:2]+full[2:3]+lite[2:]:
         try:
-            r=json.load(urllib.request.urlopen(urllib.request.Request(f'{speech.G}/{m}:generateContent',json.dumps(dict(contents=[dict(parts=[dict(text=p)])],generationConfig=dict(temperature=1,responseMimeType='application/json',maxOutputTokens=9000))).encode(),{'Content-Type':'application/json','x-goog-api-key':speech.KEY}),timeout=90))
-            L=json.loads(''.join(q.get('text','') for q in r['candidates'][0]['content']['parts'] if not q.get('thought')))['lines']
+            r=json.load(urllib.request.urlopen(urllib.request.Request(f'{speech.G}/{m}:generateContent',json.dumps(dict(contents=[dict(parts=[dict(text=p)])],generationConfig=dict(temperature=1,maxOutputTokens=16000,**({} if 'gemma' in m else dict(responseMimeType='application/json'))))).encode(),{'Content-Type':'application/json','x-goog-api-key':speech.KEY}),timeout=170))
+            L=(lambda t:json.loads(t[t.index('{'):t.rindex('}')+1]))(''.join(q.get('text','') for q in r['candidates'][0]['content']['parts'] if not q.get('thought')))['lines']
         except Exception as e: print('  script',m[7:],repr(e)[:90].replace(speech.KEY,'***'));continue
         if len(L)!=len(S): continue
         out=[];bad=0
